@@ -1,0 +1,13 @@
+{
+  "name": "m.j. Mat Pilates — Camano Island, WA",
+  "short_name": "m.j. Pilates",
+  "description": "Energizing, yet gentle, full body Mat Pilates at The Loft at Camano Country Club on Camano Island.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F8F6F1",
+  "theme_color": "#1C2C25",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
