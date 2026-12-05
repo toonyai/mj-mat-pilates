@@ -102,53 +102,120 @@
   </aside>
 
   <main id="main-content">
-    <!-- 1. Editorial Split Story Hero -->
-    <section class="section section--canvas has-grain">
-      <div class="container about-hero-grid">
+    <!-- 1. The Method / Contrology -->
+    <section id="the-method" class="section section--canvas has-grain">
+      <div class="container method-grid">
         <div class="reveal">
-          <div class="mask-loft-wrap">
-            <div class="mask-loft-curve" data-media-slot="about-portrait" data-recommended-size="380x480">
-              <!-- DROP-IN PHOTO: Swap assets/about-studio.jpg with Minet's final portrait (recommended 380x480 portrait crop, subject toward left/lower-left two-thirds) -->
-              <img class="studio-photo studio-photo--about" src="assets/about-studio.jpg" alt="Warm sunlit Mat Pilates studio at The Loft at Camano Country Club" width="800" height="1067" loading="eager">
-              <div class="photo-scrim" aria-hidden="true"></div>
-              <div class="art-caption-pill">
-                <div>
-                  <strong>Minet · Mat Pilates Instructor</strong>
-                  <span>The Loft at Camano Country Club</span>
-                </div>
-                <span class="badge badge--warm">Studio Preview</span>
-              </div>
-            </div>
-          </div>
+          <p class="eyebrow eyebrow--accent">The method</p>
+          <h1 class="display-page">A <em>mind body</em> connection</h1>
+          <ul class="principles-grid" aria-label="Six Pilates principles">
+            <li>Breathing</li>
+            <li>Centering</li>
+            <li>Concentration</li>
+            <li>Control</li>
+            <li>Flow</li>
+            <li>Precision</li>
+          </ul>
         </div>
 
-        <div class="about-bio reveal">
-          <p class="eyebrow eyebrow--accent">About me</p>
-          <h1 class="display-page">A lifelong student of <em>Pilates</em></h1>
-
-          <p class="lead">
-            I have had the privilege of learning and practicing Pilates for many years.
-            This has allowed me to gain the benefits of traditional and contemporary
-            Pilates methods for both mind and body.
-          </p>
-
+        <div class="method-prose reveal">
+          <blockquote class="pull-quote">
+            <p>“Develops the body, corrects postures, restores physical vitality and invigorates the mind.”</p>
+            <cite>— Joseph Pilates, Contrology</cite>
+          </blockquote>
           <p>
-            I have a Certificate of Completion to teach Mat Pilates to impart and share
-            what I have learned as you start or continue your Pilates journey. To inform
-            my teaching, I remain a lifelong student of the mechanics of Pilates and how
-            it benefits our physical and mental health.
+            Our sessions adopt the founder, Joseph Pilates’ method of a holistic approach
+            of mind and body for developing or maintaining physical fitness combined with
+            mental control. He called his method Contrology which “develops the body,
+            corrects postures, restores physical vitality and invigorates the mind.”
           </p>
-
-          <div class="credential-callout">
-            <strong>Certified Mat Pilates Instructor</strong>
-            <span>Certificate of Completion to teach Mat Pilates · Traditional &amp; Contemporary Contrology</span>
+          <p>
+            The m.j. Mat Pilates style of teaching is based on traditional Pilates, however,
+            sessions align more with contemporary Pilates. Contemporary Pilates adds
+            variations to the original exercises, in no set order and with differing number of
+            repetitions. In addition, we incorporate session participants’ needs and/or
+            preferences that aid in everyone’s success.
+          </p>
+          <div>
+            <a class="link-editorial" href="#about-sessions">
+              More about the sessions <span class="arrow" aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. Two-Column Philosophy Band -->
-    <section id="about-sessions" class="section section--sage">
+    <!-- 2. On the Mat Interactive Movement Showcase -->
+    <section id="movements" class="section section--sage">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="eyebrow eyebrow--accent">On the mat</p>
+          <h2 class="display-h2">Explore some of the movements you will learn</h2>
+          <p class="lead">
+            Every exercise is taught step by step with guided modifications for your comfort and experience level.
+            Select any movement below to explore its focus and “work at your pace” option.
+          </p>
+        </div>
+
+        <div class="movements-shell reveal">
+          <div class="movement-tabs" role="tablist" aria-label="Selected Mat Pilates movements" data-movement-tabs>
+            <button class="movement-tab" type="button" role="tab" id="tab-hundreds" aria-selected="true" aria-controls="movement-panel" data-movement-id="hundreds">
+              <span class="movement-num">01</span>
+              <span>Hundreds</span>
+            </button>
+            <button class="movement-tab" type="button" role="tab" id="tab-rollup" aria-selected="false" aria-controls="movement-panel" tabindex="-1" data-movement-id="rollup">
+              <span class="movement-num">02</span>
+              <span>Roll up and roll down</span>
+            </button>
+            <button class="movement-tab" type="button" role="tab" id="tab-rolling-ball" aria-selected="false" aria-controls="movement-panel" tabindex="-1" data-movement-id="rolling-ball">
+              <span class="movement-num">03</span>
+              <span>Rolling like a ball</span>
+            </button>
+            <button class="movement-tab" type="button" role="tab" id="tab-open-leg-rock" aria-selected="false" aria-controls="movement-panel" tabindex="-1" data-movement-id="open-leg-rock">
+              <span class="movement-num">04</span>
+              <span>Open leg rock</span>
+            </button>
+            <button class="movement-tab" type="button" role="tab" id="tab-mermaid" aria-selected="false" aria-controls="movement-panel" tabindex="-1" data-movement-id="mermaid">
+              <span class="movement-num">05</span>
+              <span>Mermaid</span>
+            </button>
+            <button class="movement-tab" type="button" role="tab" id="tab-front-leg-pull" aria-selected="false" aria-controls="movement-panel" tabindex="-1" data-movement-id="front-leg-pull">
+              <span class="movement-num">06</span>
+              <span>Front leg pull</span>
+            </button>
+            <button class="movement-tab" type="button" role="tab" id="tab-full-side-bend" aria-selected="false" aria-controls="movement-panel" tabindex="-1" data-movement-id="full-side-bend">
+              <span class="movement-num">07</span>
+              <span>Full side bend</span>
+            </button>
+          </div>
+
+          <div id="movement-panel" class="movement-stage" role="tabpanel" aria-live="polite">
+            <div class="movement-visual" data-movement-visual data-media-slot="movement-loop" data-recommended-size="140x200-or-4x5">
+              <!-- DROP-IN VIDEO LOOPS: Populate videoSrc & posterSrc in app.js MOVEMENTS array (recommended 4:5 or 4:3, 6-8s muted H.264 MP4 <= 1.5MB) -->
+              <span class="movement-loop-badge">Mat Study</span>
+              <div data-movement-svg-slot data-movement-slot-id="hundreds" style="width:100%;height:100%;"></div>
+              <button class="motion-toggle" type="button" aria-pressed="false" data-motion-toggle>❚❚ Pause</button>
+            </div>
+
+            <div class="movement-info">
+              <p class="movement-eyebrow" data-movement-eyebrow>Breathing · Centering</p>
+              <h3 class="display-h3" data-movement-title>Hundreds</h3>
+              <p class="movement-focus" data-movement-focus>Deep core endurance &amp; warm circulation</p>
+              <p data-movement-desc>
+                Warms circulation and builds steady deep-core endurance through rhythmic breath (inhale 5, exhale 5).
+              </p>
+              <div class="movement-cue">
+                <strong>Work at your pace · Modification cue</strong>
+                <p data-movement-mod>Rest your head on the mat or keep feet planted / knees in tabletop while you build neck and core stamina.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. About the Sessions & About You -->
+    <section id="about-sessions" class="section section--canvas">
       <div class="container split-grid">
         <article class="card reveal" style="display: flex; flex-direction: column; gap: 1rem;">
           <div>
@@ -179,15 +246,60 @@
             (with instruction) to contribute to your success and sense of accomplishment.
           </p>
           <div style="margin-top: auto; padding-top: 0.5rem;">
-            <a class="link-editorial" href="index.html#movements">
-              Explore the 7 movements you will learn <span class="arrow" aria-hidden="true">→</span>
+            <a class="link-editorial" href="#movements">
+              Explore some of the movements you will learn <span class="arrow" aria-hidden="true">→</span>
             </a>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- 3. Warm Free Intro Callout Band -->
+    <!-- 4. About Me / Instructor Story -->
+    <section id="about-me" class="section section--sand">
+      <div class="container about-hero-grid">
+        <div class="reveal">
+          <div class="mask-loft-wrap">
+            <div class="mask-loft-curve" data-media-slot="about-portrait" data-recommended-size="380x480">
+              <!-- DROP-IN PHOTO: Swap assets/about-studio.jpg with Minet's final portrait (recommended 380x480 portrait crop, subject toward left/lower-left two-thirds) -->
+              <img class="studio-photo studio-photo--about" src="assets/about-studio.jpg" alt="Warm sunlit Mat Pilates studio at The Loft at Camano Country Club" width="800" height="1067" loading="lazy">
+              <div class="photo-scrim" aria-hidden="true"></div>
+              <div class="art-caption-pill">
+                <div>
+                  <strong>Minet · Mat Pilates Instructor</strong>
+                  <span>The Loft at Camano Country Club</span>
+                </div>
+                <span class="badge badge--warm">Studio Preview</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-bio reveal">
+          <p class="eyebrow eyebrow--accent">About me</p>
+          <h2 class="display-h2">A lifelong student of <em>Pilates</em></h2>
+
+          <p class="lead">
+            I have had the privilege of learning and practicing Pilates for many years.
+            This has allowed me to gain the benefits of traditional and contemporary
+            Pilates methods for both mind and body.
+          </p>
+
+          <p>
+            I have a Certificate of Completion to teach Mat Pilates to impart and share
+            what I have learned as you start or continue your Pilates journey. To inform
+            my teaching, I remain a lifelong student of the mechanics of Pilates and how
+            it benefits our physical and mental health.
+          </p>
+
+          <div class="credential-callout">
+            <strong>Certified Mat Pilates Instructor</strong>
+            <span>Certificate of Completion to teach Mat Pilates · Traditional &amp; Contemporary Contrology</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Warm Free Intro Callout Band -->
     <section class="section section--canvas">
       <div class="container">
         <div class="cta-banner reveal">

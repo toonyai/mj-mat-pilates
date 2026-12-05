@@ -241,7 +241,7 @@
   const MotionRig = (function () {
     const TAU = Math.PI * 2;
     const D2R = Math.PI / 180;
-    const MAT_Y = 318;
+    const MAT_Y = 332;
     const NSEG = 6;
     const SEG = 68 / NSEG;
     const NECK = 12;
@@ -429,6 +429,28 @@
       sk[key] = makeLeg(leg.H, sol.a1, sol.a2, typeof footAngle === 'number' ? footAngle : leg.f);
     }
 
+    function straightArmToLeg(sk, armKey, legKey) {
+      const S = sk[armKey].S;
+      const leg = sk[legKey];
+      const K = leg.K;
+      const A = leg.A;
+      const R = UA + FA + 3;
+      const dx = A[0] - K[0];
+      const dy = A[1] - K[1];
+      const fx = K[0] - S[0];
+      const fy = K[1] - S[1];
+      const a = dx * dx + dy * dy;
+      const b = 2 * (fx * dx + fy * dy);
+      const c = fx * fx + fy * fy - R * R;
+      const disc = b * b - 4 * a * c;
+      const proj = -(fx * dx + fy * dy) / (a || 1);
+      const rawU = (a > 1e-6 && disc >= 0) ? (-b + Math.sqrt(disc)) / (2 * a) : proj;
+      const u = clamp(rawU, 0.25, 1.0);
+      const target = [K[0] + dx * u, K[1] + dy * u];
+      const ang = Math.atan2(-(target[1] - S[1]), target[0] - S[0]) / D2R;
+      sk[armKey] = makeArm(S, ang, ang, ang);
+    }
+
     function radiiList(sk, mv, skip) {
       const T = mv.front ? TORSO_FRONT : TORSO_SIDE;
       const list = [];
@@ -489,6 +511,8 @@
         period: 6000,
         ground: true,
         still: 0.25,
+        spine: true,
+        spineWave: true,
         frames: [
           { t: 0, px: 184, sa: 180, cl: -2, cu: -12, nk: -13, hd: -4, a1: 3, e1: 1, a2: 5, e2: 3, l1: 40, k1: 40, f1: 33, l2: 43, k2: 43, f2: 36 }
         ],
@@ -583,13 +607,14 @@
         period: 5600,
         ground: true,
         still: 0.05,
+        spine: true,
         trail: ['toe1'],
         trailLen: 0.1,
         frames: [
-          { t: 0, px: 172, sa: 106, cl: -4, cu: -2, nk: -2, hd: -2, l1: 52, k1: 52, f1: 44, l2: 58, k2: 58, f2: 50, a1: 10, e1: 10, a2: 12, e2: 12, rho: 0 },
-          { t: 0.12, rho: 0, cl: -4, cu: -2, l1: 52, l2: 58, nk: -2 },
-          { t: 0.42, rho: 72, cl: -10, cu: -7, l1: 58, l2: 63, nk: -10 },
-          { t: 0.7, rho: -3.6, cl: -4, cu: -2, l1: 52, l2: 58, nk: -2 },
+          { t: 0, px: 172, sa: 112, cl: -4, cu: -2, nk: -2, hd: -2, l1: 48, k1: 48, f1: 40, l2: 53, k2: 53, f2: 45, a1: 10, e1: 10, a2: 12, e2: 12, rho: 0 },
+          { t: 0.12, rho: 0, cl: -4, cu: -2, l1: 48, l2: 53, nk: -2 },
+          { t: 0.42, rho: 72, cl: -9, cu: -6, l1: 53, l2: 58, nk: -10 },
+          { t: 0.7, rho: -3.6, cl: -4, cu: -2, l1: 48, l2: 53, nk: -2 },
           { t: 0.79, rho: 1.4 },
           { t: 0.88, rho: -0.5 },
           { t: 0.95, rho: 0 }
@@ -609,8 +634,8 @@
           p.f2 -= 0.2 * drag;
         },
         ikBody(sk) {
-          ikArm(sk, 'arm1', mix(sk.leg1.K, sk.leg1.A, 0.66), 1);
-          ikArm(sk, 'arm2', mix(sk.leg2.K, sk.leg2.A, 0.62), 1);
+          straightArmToLeg(sk, 'arm1', 'leg1');
+          straightArmToLeg(sk, 'arm2', 'leg2');
         }
       },
       {
@@ -654,6 +679,8 @@
         ground: false,
         face: -1,
         still: 0.27,
+        spine: true,
+        spineWave: true,
         trail: ['toe1', 'toe2'],
         trailLen: 0.09,
         frames: [
@@ -711,31 +738,63 @@
         spine: true,
         trail: ['hand1'],
         trailLen: 0.11,
-        lag: { cu: 50, nk: 110, hd: 170, a1: 60, e1: 150, ha1: 230 },
-        alias: { ha1: ['e1', 0] },
+        lag: { cu: 50, nk: 110, hd: 170, a1: 60 },
+        alias: { e1: ['a1', 0], ha1: ['a1', 0] },
         frames: [
-          { t: 0, th: 172.4, sa: 128, cl: 2, cu: 3, nk: -16, hd: 0, a1: -32, e1: -40, a2: -100, e2: -100 },
-          { t: 0.1, th: 172.4, a1: -32, e1: -40 },
-          { t: 0.4, th: 146, sa: 147, cl: 5, cu: 8.5, nk: 10, a1: 172, e1: 182 },
-          { t: 0.56, th: 145.4, sa: 147.5, cl: 5.4, cu: 9.2, nk: 11, a1: 175, e1: 186 },
-          { t: 0.86, th: 172.4, sa: 128, cl: 2, cu: 3, nk: -16, a1: -32, e1: -40 }
+          { t: 0, th: 161, cl: 1, cu: 1.5, nk: -4, hd: 0, a1: -14 },
+          { t: 0.1, th: 161, cl: 1, cu: 1.5, nk: -4, a1: -14 },
+          { t: 0.4, th: 146.5, cl: 5.5, cu: 9.2, nk: 10, a1: 172 },
+          { t: 0.56, th: 146, cl: 5.8, cu: 9.6, nk: 11, a1: 175 },
+          { t: 0.86, th: 161, cl: 1, cu: 1.5, nk: -4, a1: -14 }
         ],
         breath: [[0, 0.3], [0.1, 0.3], [0.4, 1], [0.56, 0.9], [0.86, 0.2], [1, 0.3]],
-        cues: [[0, 'Prepare · Side sit'], [0.1, 'Inhale · Lift into arch'], [0.4, 'Hold · Long rainbow'], [0.56, 'Exhale · Lower with control'], [0.86, 'Prepare · Side sit']],
+        cues: [[0, 'Prepare · Side plank'], [0.1, 'Inhale · Lift into arch'], [0.4, 'Hold · Long rainbow'], [0.56, 'Exhale · Lower with control'], [0.86, 'Prepare · Side plank']],
         mod(p) {
-          const F = [290, MAT_Y - 4];
+          const F = [292, MAT_Y - 4];
+          const W2 = [126, MAT_Y - 4.4];
           const H1 = add(F, p.th, TH + SH);
-          const P = add(H1, p.sa + 90, 7.5);
-          P[1] -= 1.2 * (1 - smooth((172.4 - p.th) / 8));
+          // Local spine chord from pelvis P to bottom shoulder S2 at sa = 0
+          let lx = 0, ly = 0, la = 0;
+          let prevX = 0, prevY = 0;
+          for (let i = 0; i < NSEG; i++) {
+            if (i > 0) la += p.cl + (p.cu - p.cl) * ((i - 1) / (NSEG - 2));
+            prevX = lx;
+            prevY = ly;
+            const d = dir(la);
+            lx += d[0] * SEG;
+            ly += d[1] * SEG;
+          }
+          const sbx = prevX + (lx - prevX) * 0.62;
+          const sby = prevY + (ly - prevY) * 0.62;
+          const d90 = dir(la + 90);
+          const s2x = sbx + d90[0] * 12.5;
+          const s2y = sby + d90[1] * 12.5;
+          const Lt = Math.hypot(s2x, s2y);
+          const phiT = Math.atan2(-s2y, s2x) / D2R;
+
+          let sa = 152;
+          let P = add(H1, sa + 90, 7.5);
+          for (let it = 0; it < 3; it++) {
+            P = add(H1, sa + 90, 7.5);
+            const sol = ik2(P, Lt, UA + FA, W2, -1);
+            sa = sol.a1 - phiT;
+          }
+          P = add(H1, sa + 90, 7.5);
+          p.sa = sa;
           p.px = P[0];
           p.py = P[1];
           p.l1 = p.k1 = p.th - 180;
+          p.e1 = p.ha1 = p.a1;
           p.f1 = 14;
           p.f2 = 16;
         },
         ikWorld(sk) {
-          ikArm(sk, 'arm2', [140, MAT_Y - 4.4], 1, 1, 196);
-          ikLeg(sk, 'leg2', [278, MAT_Y - 4], 1, 16);
+          const W2 = [126, MAT_Y - 4.4];
+          const angArm2 = Math.atan2(-(W2[1] - sk.S2[1]), W2[0] - sk.S2[0]) / D2R;
+          sk.arm2 = makeArm(sk.S2, angArm2, angArm2, 196);
+          const dyLeg = (MAT_Y - 4) - sk.H2[1];
+          const angLeg2 = -Math.asin(clamp(dyLeg / (TH + SH), 0.08, 0.995)) / D2R;
+          sk.leg2 = makeLeg(sk.H2, angLeg2, angLeg2, 16);
         }
       }
     ];
@@ -785,7 +844,7 @@
           top = Math.min(top, entry[0][1] - entry[1]);
         });
       }
-      const s = clamp(Math.min(300 / (maxX - minX + 14), 196 / (MAT_Y - top + 8)), 0.95, 1.62);
+      const s = clamp(Math.min(328 / (maxX - minX + 10), 236 / (MAT_Y - top + 8)), 1.05, 1.98);
       def._cam = { s: f2(s), cx: f2((minX + maxX) / 2) };
       LIB[def.id] = def;
     });
@@ -940,10 +999,10 @@
       '<rect width="360" height="450" fill="url(#mjmpMotionBg)"/>' +
       '<polygon points="236,0 360,0 360,250 96,334" fill="url(#mjmpMotionSun)" opacity="0.5"/>' +
       '<path d="M30 430 V180 C30 97 97 30 180 30 C263 30 330 97 330 180 V430" fill="none" stroke="#456254" stroke-opacity="0.1" stroke-width="1.2"/>' +
-      '<circle data-k="glow" cx="180" cy="236" r="96" fill="url(#mjmpMotionGlow)"/>' +
+      '<circle data-k="glow" cx="180" cy="242" r="96" fill="url(#mjmpMotionGlow)"/>' +
       '<g data-k="cam">' +
-      '<rect data-k="mat" x="62" y="' + MAT_Y + '" width="236" height="7" rx="3.5" fill="#7D988A"/>' +
-      '<rect data-k="matTop" x="64" y="' + MAT_Y + '" width="232" height="1.6" rx="0.8" fill="#FFFFFF" fill-opacity="0.34"/>' +
+      '<rect data-k="mat" x="52" y="' + MAT_Y + '" width="256" height="7" rx="3.5" fill="#7D988A"/>' +
+      '<rect data-k="matTop" x="54" y="' + MAT_Y + '" width="252" height="1.6" rx="0.8" fill="#FFFFFF" fill-opacity="0.34"/>' +
       '<ellipse data-k="shadow" cx="180" cy="' + (MAT_Y + 1.6) + '" rx="40" ry="4" fill="url(#mjmpMotionShadow)"/>' +
       '<g data-k="trail1">' + trailDots() + '</g>' +
       '<g data-k="trail2">' + trailDots() + '</g>' +
@@ -952,14 +1011,14 @@
       '<path data-k="legA"/>' +
       '<path data-k="torso"/>' +
       '<circle data-k="bun" r="4.9"/><ellipse data-k="head" rx="' + (HEAD_R + 1) + '" ry="' + (HEAD_R - 0.9) + '"/>' +
-      '<path data-k="spine" fill="none" stroke="#F4F2EC" stroke-width="1" stroke-linecap="round"/>' +
+      '<path data-k="spine" fill="none" stroke="#F4F2EC" stroke-width="1.2" stroke-linecap="round"/>' +
       '<g data-k="dots"><circle r="1.4"/><circle r="1.4"/><circle r="1.4"/><circle r="1.4"/><circle r="1.4"/><circle r="1.4"/><circle r="1.4"/><circle r="1.4"/><circle r="1.4"/></g>' +
       '<path data-k="armA"/>' +
       '</g>' +
       '</g>' +
-      '<text data-k="cue" x="180" y="368" text-anchor="middle" fill="#456254" font-family="\'Plus Jakarta Sans MJ\', \'Segoe UI\', sans-serif" font-size="11.5" font-weight="600" letter-spacing="1.8"></text>' +
-      '<line data-k="breathBase" x1="148" y1="380" x2="212" y2="380" stroke="#456254" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"/>' +
-      '<line data-k="breath" x1="170" y1="380" x2="190" y2="380" stroke="#A87654" stroke-opacity="0.85" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<text data-k="cue" x="180" y="380" text-anchor="middle" fill="#456254" font-family="\'Plus Jakarta Sans MJ\', \'Segoe UI\', sans-serif" font-size="11.5" font-weight="600" letter-spacing="1.8"></text>' +
+      '<line data-k="breathBase" x1="148" y1="392" x2="212" y2="392" stroke="#456254" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<line data-k="breath" x1="170" y1="392" x2="190" y2="392" stroke="#A87654" stroke-opacity="0.85" stroke-width="1.6" stroke-linecap="round"/>' +
       '</svg>';
 
     function setAttrs(el, attrs) {
@@ -976,12 +1035,11 @@
       els.armB.setAttribute('fill', far);
       els.legB.setAttribute('fill', far);
       ['torso', 'head', 'bun'].forEach((k) => els[k].setAttribute('fill', COLOR.ink));
-      const show = mv.spine ? '' : 'none';
-      els.spine.style.display = show;
-      els.dots.style.display = show;
-      els.spine.setAttribute('stroke-opacity', '0.22');
+      els.spine.style.display = '';
+      els.dots.style.display = '';
+      els.spine.setAttribute('stroke-opacity', '0.3');
       dots.forEach((d) => {
-        d.setAttribute('fill', '#EBCFB4');
+        d.setAttribute('fill', '#F4D5B5');
         d.setAttribute('fill-opacity', '0.9');
       });
       const trailCount = mv.trail ? mv.trail.length : 0;
@@ -989,8 +1047,8 @@
       els.trail2.style.display = trailCount > 1 ? '' : 'none';
       const cam = mv._cam;
       els.cam.setAttribute('transform', 'translate(180 ' + MAT_Y + ') scale(' + cam.s + ') translate(' + -cam.cx + ' ' + -MAT_Y + ')');
-      els.mat.setAttribute('x', f2(cam.cx - 118));
-      els.matTop.setAttribute('x', f2(cam.cx - 116));
+      els.mat.setAttribute('x', f2(cam.cx - 128));
+      els.matTop.setAttribute('x', f2(cam.cx - 126));
     }
 
     function paint(els, dots, mv, t, prevCue) {
@@ -1008,19 +1066,25 @@
       const bun = add(sk.Hd, sk.aH + (front ? 0 : 52 * mv.face), front ? 12.4 : 11.4);
       setAttrs(els.bun, { cx: f2(bun[0]), cy: f2(bun[1]) });
 
-      // Spine contour + vertebrae (only on movements that teach articulation)
-      if (mv.spine) {
-        const sp = J.concat([sk.N]);
-        els.spine.setAttribute('d', 'M' + xy(sp[1]) + curve(sp.slice(1)));
-        // Each vertebra brightens as its part of the spine bends.
-        const bend = Math.abs(sk.p.cl) + Math.abs(sk.p.cu);
-        spinePoints(sk, dots.length).forEach((pt, i) => {
-          const u = i / (dots.length - 1);
-          const local = Math.abs(sk.p.cl + (sk.p.cu - sk.p.cl) * u);
-          const glow = clamp(local / 12, 0, 1) * clamp(bend / 10, 0, 1);
-          setAttrs(dots[i], { cx: f2(pt[0]), cy: f2(pt[1]), r: f2(1.15 + 0.75 * glow), 'fill-opacity': f2(0.45 + 0.5 * glow) });
+      // Spine contour + illuminating vertebrae on all movements
+      const sp = J.concat([sk.N]);
+      els.spine.setAttribute('d', 'M' + xy(sp[1]) + curve(sp.slice(1)));
+      const bend = Math.abs(sk.p.cl) + Math.abs(sk.p.cu);
+      const engage = Math.max(sk.p.lift1 || 0, sk.p.lift2 || 0);
+      spinePoints(sk, dots.length).forEach((pt, i) => {
+        const u = i / (dots.length - 1);
+        const local = Math.abs(sk.p.cl + (sk.p.cu - sk.p.cl) * u);
+        const flexGlow = clamp(local / 11, 0, 1) * clamp(bend / 9, 0, 1);
+        const wave = 0.5 + 0.5 * Math.sin(TAU * (t - u * 0.28));
+        const pulseGlow = clamp(0.22 + 0.55 * b + 0.35 * engage, 0, 1) * (0.6 + 0.4 * wave);
+        const glow = Math.max(flexGlow, mv.spineWave ? pulseGlow : pulseGlow * 0.35);
+        setAttrs(dots[i], {
+          cx: f2(pt[0]),
+          cy: f2(pt[1]),
+          r: f2(1.25 + 0.9 * glow),
+          'fill-opacity': f2(0.42 + 0.56 * glow)
         });
-      }
+      });
 
       // Mat contact shadow (glides with the body's weight)
       let sw = 0;
