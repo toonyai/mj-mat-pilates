@@ -1638,7 +1638,7 @@
     }
   }
 
-  /* ---------- Interactive 9-Section Digital Liability Waiver (Classes Page) ---------- */
+  /* ---------- Interactive 11-Section Digital Liability Waiver (Classes Page) ---------- */
   function applyWaiverPrefill() {
     const form = document.querySelector('[data-waiver-form]');
     if (!form) return;
@@ -1672,7 +1672,7 @@
       if (memberNumEl && saved.memberNum) memberNumEl.value = saved.memberNum;
       if (banner && saved.sessionLabel) {
         banner.querySelector('[data-prefill-text]').textContent =
-          `Pre-filled from your reservation for ${saved.sessionLabel}. Review all 9 sections below and type your name to confirm your spot.`;
+          `Pre-filled from your reservation for ${saved.sessionLabel}. Review all 11 sections below and type your name to confirm your spot.`;
         banner.classList.add('is-visible');
       }
     } else if (paramSession) {
@@ -1690,7 +1690,7 @@
     const sigInput = form.querySelector('#w-signature');
     const sigPreview = document.querySelector('[data-signature-preview]');
     const sigDateEl = document.querySelector('[data-signature-date]');
-    const sigAgree = form.querySelector('#w-sec-9-agree');
+    const sigAgree = form.querySelector('#w-sec-11-agree');
     const progressText = document.querySelector('[data-waiver-progress-text]');
     const progressBar = document.querySelector('[data-waiver-progress-bar]');
     const summaryError = form.querySelector('[data-waiver-summary-error]');
@@ -1732,8 +1732,8 @@
     function updateProgress() {
       let completedCount = 0;
 
-      // Sections 1-7: required checkboxes
-      for (let i = 1; i <= 7; i++) {
+      // Sections 1-9: required checkboxes
+      for (let i = 1; i <= 9; i++) {
         const cb = form.querySelector(`#w-sec-${i}`);
         const done = Boolean(cb && cb.checked);
         if (done) completedCount++;
@@ -1750,38 +1750,38 @@
         }
       }
 
-      // Section 8: optional (always counts as ready once reviewed, or highlighted when checked)
-      const sec8Cb = form.querySelector('#w-sec-8');
-      const sec8Checked = Boolean(sec8Cb && sec8Cb.checked);
-      const sec8Card = sec8Cb ? sec8Cb.closest('.waiver-section-item') : null;
-      if (sec8Card) sec8Card.classList.toggle('is-checked', sec8Checked);
-      // Count section 8 as ready because it is explicitly optional
+      // Section 10: optional (always counts as ready once reviewed, or highlighted when checked)
+      const sec10Cb = form.querySelector('#w-sec-10');
+      const sec10Checked = Boolean(sec10Cb && sec10Cb.checked);
+      const sec10Card = sec10Cb ? sec10Cb.closest('.waiver-section-item') : null;
+      if (sec10Card) sec10Card.classList.toggle('is-checked', sec10Checked);
+      // Count section 10 as ready because it is explicitly optional
       completedCount++;
-      const rail8 = document.querySelector('[data-rail-sec="8"]');
-      if (rail8) {
-        rail8.classList.toggle('is-done', true);
-        const dot = rail8.querySelector('.check-dot');
-        if (dot) dot.textContent = sec8Checked ? '✓' : '8';
+      const rail10 = document.querySelector('[data-rail-sec="10"]');
+      if (rail10) {
+        rail10.classList.toggle('is-done', true);
+        const dot = rail10.querySelector('.check-dot');
+        if (dot) dot.textContent = sec10Checked ? '✓' : '10';
       }
 
-      // Section 9: typed signature + attestation checkbox
+      // Section 11: typed signature + attestation checkbox
       const sigVal = (sigInput?.value || '').trim();
-      const sec9Done = sigVal.length >= 2 && Boolean(sigAgree && sigAgree.checked);
-      if (sec9Done) completedCount++;
-      const sec9Card = sigInput ? sigInput.closest('.waiver-section-item') : null;
-      if (sec9Card) {
-        sec9Card.classList.toggle('is-checked', sec9Done);
-        if (sec9Done) sec9Card.classList.remove('has-error');
+      const sec11Done = sigVal.length >= 2 && Boolean(sigAgree && sigAgree.checked);
+      if (sec11Done) completedCount++;
+      const sec11Card = sigInput ? sigInput.closest('.waiver-section-item') : null;
+      if (sec11Card) {
+        sec11Card.classList.toggle('is-checked', sec11Done);
+        if (sec11Done) sec11Card.classList.remove('has-error');
       }
-      const rail9 = document.querySelector('[data-rail-sec="9"]');
-      if (rail9) {
-        rail9.classList.toggle('is-done', sec9Done);
-        const dot = rail9.querySelector('.check-dot');
-        if (dot) dot.textContent = sec9Done ? '✓' : '9';
+      const rail11 = document.querySelector('[data-rail-sec="11"]');
+      if (rail11) {
+        rail11.classList.toggle('is-done', sec11Done);
+        const dot = rail11.querySelector('.check-dot');
+        if (dot) dot.textContent = sec11Done ? '✓' : '11';
       }
 
-      if (progressText) progressText.textContent = `${completedCount} of 9 sections ready`;
-      if (progressBar) progressBar.style.width = `${Math.round((completedCount / 9) * 100)}%`;
+      if (progressText) progressText.textContent = `${completedCount} of 11 sections ready`;
+      if (progressBar) progressBar.style.width = `${Math.round((completedCount / 11) * 100)}%`;
     }
 
     function updateSignaturePreview() {
@@ -1840,8 +1840,8 @@
       validateField('#w-em-name', (v) => v.length >= 2);
       validateField('#w-em-phone', (v) => v.length >= 7);
 
-      // Required sections 1-7
-      for (let i = 1; i <= 7; i++) {
+      // Required sections 1-9
+      for (let i = 1; i <= 9; i++) {
         const cb = form.querySelector(`#w-sec-${i}`);
         const card = cb ? cb.closest('.waiver-section-item') : null;
         const ok = Boolean(cb && cb.checked);
@@ -1849,16 +1849,16 @@
         if (!ok && !firstInvalid) firstInvalid = cb;
       }
 
-      // Section 9 signature + checkbox
+      // Section 11 signature + checkbox
       const sigVal = (sigInput?.value || '').trim();
       const sigOk = sigVal.length >= 2 && Boolean(sigAgree && sigAgree.checked);
-      const sec9Card = sigInput ? sigInput.closest('.waiver-section-item') : null;
-      if (sec9Card) sec9Card.classList.toggle('has-error', !sigOk);
+      const sec11Card = sigInput ? sigInput.closest('.waiver-section-item') : null;
+      if (sec11Card) sec11Card.classList.toggle('has-error', !sigOk);
       if (!sigOk && !firstInvalid) firstInvalid = sigVal.length < 2 ? sigInput : sigAgree;
 
       if (firstInvalid) {
         if (summaryError) {
-          summaryError.textContent = 'Please complete all required participant fields, acknowledge sections 1–7, and add your typed electronic signature in section 9.';
+          summaryError.textContent = 'Please complete all required participant fields, acknowledge sections 1–9, and add your typed electronic signature in section 11.';
           summaryError.classList.add('is-visible');
         }
         firstInvalid.focus();
@@ -1878,7 +1878,7 @@
       const memberNum = (form.querySelector('#w-member-num')?.value || '').trim();
       const emName = form.querySelector('#w-em-name').value.trim();
       const emPhone = form.querySelector('#w-em-phone').value.trim();
-      const photoOptIn = Boolean(form.querySelector('#w-sec-8')?.checked);
+      const photoOptIn = Boolean(form.querySelector('#w-sec-10')?.checked);
 
       const setReceipt = (sel, text) => {
         const node = document.querySelector(sel);
@@ -1905,8 +1905,8 @@
           `Session Interest: ${sessionText}\n` +
           `Club Membership: ${isMember ? `Member (${memberNum || 'not provided'})` : 'Non-member'}\n` +
           `Emergency Contact: ${emName} (${emPhone})\n` +
-          `Sections 1–7 Acknowledged: Yes\n` +
-          `Section 8 Photo/Video Release (Optional): ${photoOptIn ? 'Yes' : 'No'}\n` +
+          `Sections 1–9 Acknowledged: Yes\n` +
+          `Section 10 Photo/Video Release (Optional): ${photoOptIn ? 'Yes' : 'No'}\n` +
           `Electronic Signature: ${sigVal}\n` +
           `Date Signed: ${todayFormatted}\n`
         );
