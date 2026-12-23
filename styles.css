@@ -1847,7 +1847,7 @@ button {
 
 .loft-map-banner {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   background: linear-gradient(145deg, #E3ECE5 0%, #EFE8DC 100%);
   border-bottom: 1px solid var(--border-subtle);
   overflow: hidden;
