@@ -904,7 +904,7 @@ button {
 }
 
 .studio-photo--about {
-  object-position: center 55%;
+  object-position: center 90%;
 }
 
 .photo-scrim {
@@ -1870,7 +1870,8 @@ button {
 
 .loft-map-banner {
   position: relative;
-  aspect-ratio: 4 / 4.85;
+  aspect-ratio: 16 / 10.5;
+  min-height: 255px;
   background: linear-gradient(145deg, #E3ECE5 0%, #EFE8DC 100%);
   border-bottom: 1px solid var(--border-subtle);
   overflow: hidden;
@@ -1882,6 +1883,12 @@ button {
   object-fit: cover;
   object-position: center 50%;
   display: block;
+}
+
+.loft-photo--clubhouse {
+  object-position: center 56%;
+  filter: saturate(0.22) brightness(1.08) contrast(0.92);
+  transform: scale(1.02);
 }
 
 .loft-photo-overlay {
@@ -1908,6 +1915,51 @@ button {
   text-transform: uppercase;
   color: rgba(244, 242, 236, 0.88);
   margin-top: 0.15rem;
+}
+
+.loft-photo-overlay--address {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(248, 246, 241, 0.82) 0%,
+    rgba(248, 246, 241, 0.62) 62%,
+    rgba(248, 246, 241, 0.36) 100%
+  );
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 1.5rem 1.35rem;
+  color: var(--ink-primary);
+}
+
+.loft-photo-overlay--address .loft-overlay-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  margin-top: 0;
+  text-shadow: 0 1px 10px rgba(248, 246, 241, 0.95);
+}
+
+.loft-overlay-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--ink-primary);
+  margin: 0.3rem 0 0.55rem;
+  max-width: 18ch;
+  text-shadow: 0 1px 14px rgba(248, 246, 241, 0.96);
+}
+
+.loft-overlay-address {
+  font-style: normal;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.48;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 12px rgba(248, 246, 241, 0.96);
 }
 
 .loft-card-body {
