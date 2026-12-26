@@ -2669,6 +2669,12 @@ button {
   margin-top: 0.5rem;
 }
 
+.private-pay-link {
+  margin-top: 0.65rem;
+  min-height: 40px;
+  font-size: var(--text-sm);
+}
+
 /* ---------- About Page ---------- */
 .about-hero-grid {
   display: grid;

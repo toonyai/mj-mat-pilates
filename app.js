@@ -107,13 +107,33 @@
   const PAYMENT_LINK_KEYS = {
     member: {
       single: 'memberSingle',
-      pack: 'memberPack'
+      pack: 'memberPack',
+      'solo-single': 'memberSoloSingle',
+      'solo-pack': 'memberSoloPack',
+      'duo-single': 'memberDuoSingle',
+      'duo-pack': 'memberDuoPack',
+      'private-group': 'memberPrivateGroup'
     },
     nonmember: {
       single: 'nonmemberSingle',
-      pack: 'nonmemberPack'
+      pack: 'nonmemberPack',
+      'solo-single': 'nonmemberSoloSingle',
+      'solo-pack': 'nonmemberSoloPack',
+      'duo-single': 'nonmemberDuoSingle',
+      'duo-pack': 'nonmemberDuoPack',
+      'private-group': 'nonmemberPrivateGroup'
     }
   };
+
+  const PAYMENT_BUTTON_SLOTS = [
+    { slot: 'single', label: (p) => `Pay ${p.groupSingle} online` },
+    { slot: 'pack', label: (p) => `Pay ${p.groupPack} online` },
+    { slot: 'solo-single', label: (p) => `Pay ${p.soloSingle} online` },
+    { slot: 'solo-pack', label: (p) => `Pay ${p.soloPack}/session online` },
+    { slot: 'duo-single', label: (p) => `Pay ${p.duoSingle}/person online` },
+    { slot: 'duo-pack', label: (p) => `Pay ${p.duoPack}/person online` },
+    { slot: 'private-group', label: (p) => `Pay ${p.privateGroup}/person online` }
+  ];
 
   function isSafeHttpUrl(raw) {
     if (typeof raw !== 'string') return false;
@@ -132,28 +152,19 @@
     const keys = PAYMENT_LINK_KEYS[tier] || PAYMENT_LINK_KEYS.member;
     const pricing = PRICING_DATA[tier] || PRICING_DATA.member;
 
-    document.querySelectorAll('[data-pay-link="single"]').forEach((anchor) => {
-      const url = links[keys.single];
-      if (isSafeHttpUrl(url)) {
-        anchor.setAttribute('href', url.trim());
-        anchor.textContent = `Pay ${pricing.groupSingle} online`;
-        anchor.hidden = false;
-      } else {
-        anchor.removeAttribute('href');
-        anchor.hidden = true;
-      }
-    });
-
-    document.querySelectorAll('[data-pay-link="pack"]').forEach((anchor) => {
-      const url = links[keys.pack];
-      if (isSafeHttpUrl(url)) {
-        anchor.setAttribute('href', url.trim());
-        anchor.textContent = `Pay ${pricing.groupPack} online`;
-        anchor.hidden = false;
-      } else {
-        anchor.removeAttribute('href');
-        anchor.hidden = true;
-      }
+    PAYMENT_BUTTON_SLOTS.forEach(({ slot, label }) => {
+      const key = keys[slot];
+      const url = links[key];
+      document.querySelectorAll(`[data-pay-link="${slot}"]`).forEach((anchor) => {
+        if (isSafeHttpUrl(url)) {
+          anchor.setAttribute('href', url.trim());
+          anchor.textContent = label(pricing);
+          anchor.hidden = false;
+        } else {
+          anchor.removeAttribute('href');
+          anchor.hidden = true;
+        }
+      });
     });
   }
 
