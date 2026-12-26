@@ -402,15 +402,17 @@
 
         <form data-intro-form novalidate>
           <div class="session-choice-grid" role="radiogroup" aria-label="Choose a free intro session">
-            <label class="session-radio-card is-selected" data-session-card>
+            <label class="session-radio-card is-selected" data-session-card data-class-id="thu-jan-21">
               <input type="radio" name="introSession" value="thu-jan-21" checked>
               <strong>Thu, January 21, 2027</strong>
               <span class="tabular">8:00 am – 9:00 am</span>
+              <span class="spot-pill" data-modal-availability="thu-jan-21" hidden></span>
             </label>
-            <label class="session-radio-card" data-session-card>
+            <label class="session-radio-card" data-session-card data-class-id="sat-jan-23">
               <input type="radio" name="introSession" value="sat-jan-23">
               <strong>Sat, January 23, 2027</strong>
               <span class="tabular">10:00 am – 11:00 am</span>
+              <span class="spot-pill" data-modal-availability="sat-jan-23" hidden></span>
             </label>
           </div>
 
@@ -457,6 +459,7 @@
     </div>
   </div>
 
+  <script src="payment-links.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

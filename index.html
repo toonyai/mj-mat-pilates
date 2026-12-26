@@ -180,7 +180,7 @@
         </div>
 
         <div class="intro-grid">
-          <article class="card card--interactive intro-card reveal">
+          <article class="card card--interactive intro-card reveal" data-intro-card="thu-jan-21">
             <div class="intro-card-top">
               <span class="intro-day">Thursday</span>
               <span class="card-kicker">Morning session</span>
@@ -188,6 +188,7 @@
             <div>
               <h3 class="intro-date">January 21, 2027</h3>
               <p class="intro-time tabular">8:00 am – 9:00 am</p>
+              <div class="intro-availability" data-availability-slot="thu-jan-21" hidden></div>
             </div>
             <p class="intro-note">
               50-minute guided mat session with 10 unhurried minutes for arrival, setup, and questions at The Loft.
@@ -197,7 +198,7 @@
             </div>
           </article>
 
-          <article class="card card--interactive intro-card reveal">
+          <article class="card card--interactive intro-card reveal" data-intro-card="sat-jan-23">
             <div class="intro-card-top">
               <span class="intro-day">Saturday</span>
               <span class="card-kicker">Mid-morning session</span>
@@ -205,6 +206,7 @@
             <div>
               <h3 class="intro-date">January 23, 2027</h3>
               <p class="intro-time tabular">10:00 am – 11:00 am</p>
+              <div class="intro-availability" data-availability-slot="sat-jan-23" hidden></div>
             </div>
             <p class="intro-note">
               50-minute guided mat session with 10 unhurried minutes for arrival, setup, and questions at The Loft.
@@ -293,6 +295,7 @@
                 <span class="price-unit">/ session</span>
               </div>
               <p class="text-sm text-muted" data-price-field="groupSingleSub">per single class (quantity up to 7)</p>
+              <a class="btn btn--secondary btn--sm btn--full pay-link-btn" data-pay-link="single" target="_blank" rel="noopener noreferrer" hidden>Pay $10 online</a>
             </article>
 
             <article class="price-card price-card--featured">
@@ -305,6 +308,7 @@
                 <span class="price-unit" data-price-field="groupPackPer">$9 / class</span>
               </div>
               <p class="text-sm text-muted">Join any Tuesday or Thursday group session.</p>
+              <a class="btn btn--primary btn--sm btn--full pay-link-btn" data-pay-link="pack" target="_blank" rel="noopener noreferrer" hidden>Pay $72 online</a>
             </article>
           </div>
 
@@ -551,15 +555,17 @@
 
         <form data-intro-form novalidate>
           <div class="session-choice-grid" role="radiogroup" aria-label="Choose a free intro session">
-            <label class="session-radio-card is-selected" data-session-card>
+            <label class="session-radio-card is-selected" data-session-card data-class-id="thu-jan-21">
               <input type="radio" name="introSession" value="thu-jan-21" checked>
               <strong>Thu, January 21, 2027</strong>
               <span class="tabular">8:00 am – 9:00 am</span>
+              <span class="spot-pill" data-modal-availability="thu-jan-21" hidden></span>
             </label>
-            <label class="session-radio-card" data-session-card>
+            <label class="session-radio-card" data-session-card data-class-id="sat-jan-23">
               <input type="radio" name="introSession" value="sat-jan-23">
               <strong>Sat, January 23, 2027</strong>
               <span class="tabular">10:00 am – 11:00 am</span>
+              <span class="spot-pill" data-modal-availability="sat-jan-23" hidden></span>
             </label>
           </div>
 
@@ -607,6 +613,7 @@
     </div>
   </div>
 
+  <script src="payment-links.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

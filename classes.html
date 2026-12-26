@@ -133,37 +133,61 @@
           <h2 class="display-h2">Tuesday mornings and Thursday evenings</h2>
 
           <ul class="schedule-list" aria-label="February 2027 scheduled group sessions">
-            <li class="schedule-row">
+            <li class="schedule-row" data-availability-row="feb-02">
               <span class="schedule-day">Tue, Feb 2 <span class="schedule-period">Morning</span></span>
-              <span class="schedule-time">8:00 am – 9:00 am</span>
+              <span class="schedule-time-group">
+                <span class="schedule-time">8:00 am – 9:00 am</span>
+                <span class="spot-pill" data-row-availability hidden></span>
+              </span>
             </li>
-            <li class="schedule-row">
+            <li class="schedule-row" data-availability-row="feb-04">
               <span class="schedule-day">Thu, Feb 4 <span class="schedule-period">Evening</span></span>
-              <span class="schedule-time">5:30 pm – 6:30 pm</span>
+              <span class="schedule-time-group">
+                <span class="schedule-time">5:30 pm – 6:30 pm</span>
+                <span class="spot-pill" data-row-availability hidden></span>
+              </span>
             </li>
-            <li class="schedule-row">
+            <li class="schedule-row" data-availability-row="feb-09">
               <span class="schedule-day">Tue, Feb 9 <span class="schedule-period">Morning</span></span>
-              <span class="schedule-time">8:00 am – 9:00 am</span>
+              <span class="schedule-time-group">
+                <span class="schedule-time">8:00 am – 9:00 am</span>
+                <span class="spot-pill" data-row-availability hidden></span>
+              </span>
             </li>
-            <li class="schedule-row">
+            <li class="schedule-row" data-availability-row="feb-11">
               <span class="schedule-day">Thu, Feb 11 <span class="schedule-period">Evening</span></span>
-              <span class="schedule-time">5:30 pm – 6:30 pm</span>
+              <span class="schedule-time-group">
+                <span class="schedule-time">5:30 pm – 6:30 pm</span>
+                <span class="spot-pill" data-row-availability hidden></span>
+              </span>
             </li>
-            <li class="schedule-row">
+            <li class="schedule-row" data-availability-row="feb-16">
               <span class="schedule-day">Tue, Feb 16 <span class="schedule-period">Morning</span></span>
-              <span class="schedule-time">8:00 am – 9:00 am</span>
+              <span class="schedule-time-group">
+                <span class="schedule-time">8:00 am – 9:00 am</span>
+                <span class="spot-pill" data-row-availability hidden></span>
+              </span>
             </li>
-            <li class="schedule-row">
+            <li class="schedule-row" data-availability-row="feb-18">
               <span class="schedule-day">Thu, Feb 18 <span class="schedule-period">Evening</span></span>
-              <span class="schedule-time">5:30 pm – 6:30 pm</span>
+              <span class="schedule-time-group">
+                <span class="schedule-time">5:30 pm – 6:30 pm</span>
+                <span class="spot-pill" data-row-availability hidden></span>
+              </span>
             </li>
-            <li class="schedule-row">
+            <li class="schedule-row" data-availability-row="feb-23">
               <span class="schedule-day">Tue, Feb 23 <span class="schedule-period">Morning</span></span>
-              <span class="schedule-time">8:00 am – 9:00 am</span>
+              <span class="schedule-time-group">
+                <span class="schedule-time">8:00 am – 9:00 am</span>
+                <span class="spot-pill" data-row-availability hidden></span>
+              </span>
             </li>
-            <li class="schedule-row">
+            <li class="schedule-row" data-availability-row="feb-25">
               <span class="schedule-day">Thu, Feb 25 <span class="schedule-period">Evening</span></span>
-              <span class="schedule-time">5:30 pm – 6:30 pm</span>
+              <span class="schedule-time-group">
+                <span class="schedule-time">5:30 pm – 6:30 pm</span>
+                <span class="spot-pill" data-row-availability hidden></span>
+              </span>
             </li>
           </ul>
 
@@ -194,6 +218,7 @@
                 <span class="price-unit">/ class</span>
               </div>
               <p class="text-sm text-muted" data-price-field="groupSingleSub">per single class (quantity up to 7)</p>
+              <a class="btn btn--secondary btn--sm btn--full pay-link-btn" data-pay-link="single" target="_blank" rel="noopener noreferrer" hidden>Pay $10 online</a>
             </article>
 
             <article class="price-card price-card--featured">
@@ -206,6 +231,7 @@
                 <span class="price-unit" data-price-field="groupPackPer">$9 / class</span>
               </div>
               <p class="text-sm text-muted">Best value for all 8 February sessions.</p>
+              <a class="btn btn--primary btn--sm btn--full pay-link-btn" data-pay-link="pack" target="_blank" rel="noopener noreferrer" hidden>Pay $72 online</a>
             </article>
           </div>
 
@@ -740,11 +766,15 @@
 
           <!-- Confirmation Receipt (shown on valid submit) -->
           <div class="waiver-receipt" role="region" aria-live="polite" aria-labelledby="receipt-heading" data-waiver-receipt>
-            <span class="badge badge--success" style="margin-bottom: 0.75rem;">Waiver completed &amp; signed</span>
+            <div class="receipt-badge-row">
+              <span class="badge badge--success">Waiver completed &amp; signed</span>
+              <span class="badge badge--sage" data-rcpt-storage-badge hidden>Stored securely on file</span>
+            </div>
             <h3 id="receipt-heading" class="display-h2">You’re all set for the mat</h3>
             <p style="margin-top: 0.5rem;">
               Thank you for completing your one-time m.j. Mat Pilates liability waiver. You can print or save a copy below, or email your signed confirmation directly to Minet at <strong>info@mjmatpilates.com</strong>.
             </p>
+            <p class="receipt-email-note text-sm" data-rcpt-email-status hidden></p>
 
             <dl class="receipt-grid">
               <div class="receipt-field">
@@ -772,6 +802,24 @@
                 <dd data-rcpt-photo>—</dd>
               </div>
             </dl>
+
+            <div class="receipt-verification-box" data-rcpt-verification hidden>
+              <span class="signature-label">Digital verification record</span>
+              <dl class="receipt-verify-grid">
+                <div class="receipt-field">
+                  <dt>Waiver ID</dt>
+                  <dd class="receipt-mono" data-rcpt-waiver-id>—</dd>
+                </div>
+                <div class="receipt-field">
+                  <dt>Signed (UTC)</dt>
+                  <dd class="receipt-mono tabular" data-rcpt-utc>—</dd>
+                </div>
+                <div class="receipt-field receipt-field--full">
+                  <dt>SHA-256 verification hash</dt>
+                  <dd class="receipt-mono receipt-hash" data-rcpt-sha256>—</dd>
+                </div>
+              </dl>
+            </div>
 
             <div class="signature-preview-box" style="margin-bottom: 1.4rem;">
               <span class="signature-label">Electronic signature on file</span>
@@ -875,15 +923,17 @@
 
         <form data-intro-form novalidate>
           <div class="session-choice-grid" role="radiogroup" aria-label="Choose a free intro session">
-            <label class="session-radio-card is-selected" data-session-card>
+            <label class="session-radio-card is-selected" data-session-card data-class-id="thu-jan-21">
               <input type="radio" name="introSession" value="thu-jan-21" checked>
               <strong>Thu, January 21, 2027</strong>
               <span class="tabular">8:00 am – 9:00 am</span>
+              <span class="spot-pill" data-modal-availability="thu-jan-21" hidden></span>
             </label>
-            <label class="session-radio-card" data-session-card>
+            <label class="session-radio-card" data-session-card data-class-id="sat-jan-23">
               <input type="radio" name="introSession" value="sat-jan-23">
               <strong>Sat, January 23, 2027</strong>
               <span class="tabular">10:00 am – 11:00 am</span>
+              <span class="spot-pill" data-modal-availability="sat-jan-23" hidden></span>
             </label>
           </div>
 
@@ -930,6 +980,7 @@
     </div>
   </div>
 
+  <script src="payment-links.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

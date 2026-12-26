@@ -104,6 +104,59 @@
     }
   };
 
+  const PAYMENT_LINK_KEYS = {
+    member: {
+      single: 'memberSingle',
+      pack: 'memberPack'
+    },
+    nonmember: {
+      single: 'nonmemberSingle',
+      pack: 'nonmemberPack'
+    }
+  };
+
+  function isSafeHttpUrl(raw) {
+    if (typeof raw !== 'string') return false;
+    const trimmed = raw.trim();
+    if (!trimmed) return false;
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function updatePaymentButtons(tier) {
+    const links = window.MJMP_PAYMENT_LINKS || {};
+    const keys = PAYMENT_LINK_KEYS[tier] || PAYMENT_LINK_KEYS.member;
+    const pricing = PRICING_DATA[tier] || PRICING_DATA.member;
+
+    document.querySelectorAll('[data-pay-link="single"]').forEach((anchor) => {
+      const url = links[keys.single];
+      if (isSafeHttpUrl(url)) {
+        anchor.setAttribute('href', url.trim());
+        anchor.textContent = `Pay ${pricing.groupSingle} online`;
+        anchor.hidden = false;
+      } else {
+        anchor.removeAttribute('href');
+        anchor.hidden = true;
+      }
+    });
+
+    document.querySelectorAll('[data-pay-link="pack"]').forEach((anchor) => {
+      const url = links[keys.pack];
+      if (isSafeHttpUrl(url)) {
+        anchor.setAttribute('href', url.trim());
+        anchor.textContent = `Pay ${pricing.groupPack} online`;
+        anchor.hidden = false;
+      } else {
+        anchor.removeAttribute('href');
+        anchor.hidden = true;
+      }
+    });
+  }
+
   function initPricingToggle() {
     const buttons = document.querySelectorAll('[data-tier-btn]');
     if (!buttons.length) return;
@@ -125,6 +178,8 @@
           el.textContent = data[key];
         }
       });
+
+      updatePaymentButtons(tier);
     }
 
     let initialTier = 'member';
@@ -141,6 +196,162 @@
         if (tier) applyTier(tier);
       });
     });
+  }
+
+  /* ---------- Live Class Availability (/api/availability) ---------- */
+  const isHttpOrigin = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  let availabilityById = Object.create(null);
+
+  function formatSpotPill(cls) {
+    const capacity = Number(cls.capacity) || 8;
+    const remaining = Math.max(0, Number(cls.remaining) || 0);
+    if (cls.isFull || remaining <= 0) {
+      return { text: 'Full — join waitlist via email', variant: 'spot-pill--full', isFull: true };
+    }
+    if (remaining === 1) {
+      return { text: '1 spot left', variant: 'spot-pill--low', isFull: false };
+    }
+    if (remaining <= 3) {
+      return { text: `${remaining} spots left`, variant: 'spot-pill--low', isFull: false };
+    }
+    return { text: `${remaining} of ${capacity} spots open`, variant: 'spot-pill--open', isFull: false };
+  }
+
+  function applyPillElement(el, info) {
+    if (!el || !info) return;
+    el.textContent = info.text;
+    el.classList.remove('spot-pill--open', 'spot-pill--low', 'spot-pill--full');
+    el.classList.add('spot-pill', info.variant);
+    el.hidden = false;
+  }
+
+  function applyAvailability(classes) {
+    availabilityById = Object.create(null);
+    (classes || []).forEach((cls) => {
+      if (cls && cls.id) availabilityById[cls.id] = cls;
+    });
+
+    // Home intro cards
+    document.querySelectorAll('[data-availability-slot]').forEach((slot) => {
+      const classId = slot.getAttribute('data-availability-slot');
+      const cls = availabilityById[classId];
+      if (!cls) return;
+      const info = formatSpotPill(cls);
+      let pill = slot.querySelector('.spot-pill');
+      if (!pill) {
+        pill = document.createElement('span');
+        slot.appendChild(pill);
+      }
+      applyPillElement(pill, info);
+      slot.hidden = false;
+
+      const card = slot.closest('[data-intro-card]');
+      if (card) {
+        const reserveBtn = card.querySelector('button[data-open-intro]');
+        if (reserveBtn) {
+          if (!reserveBtn.dataset.originalLabel) {
+            reserveBtn.dataset.originalLabel = reserveBtn.textContent.trim();
+          }
+          if (info.isFull) {
+            reserveBtn.disabled = true;
+            reserveBtn.textContent = 'Session full';
+          } else {
+            reserveBtn.disabled = false;
+            reserveBtn.textContent = reserveBtn.dataset.originalLabel;
+          }
+        }
+      }
+    });
+
+    // Classes page February schedule rows
+    document.querySelectorAll('[data-availability-row]').forEach((row) => {
+      const classId = row.getAttribute('data-availability-row');
+      const cls = availabilityById[classId];
+      if (!cls) return;
+      const info = formatSpotPill(cls);
+      const pill = row.querySelector('[data-row-availability]');
+      applyPillElement(pill, info);
+    });
+
+    // Intro modal radio cards (disable full sessions cleanly)
+    const modal = document.querySelector('[data-intro-modal]');
+    if (modal) {
+      const cards = Array.from(modal.querySelectorAll('[data-session-card]'));
+      let anyAvailable = false;
+      let firstAvailableInput = null;
+
+      cards.forEach((card) => {
+        const input = card.querySelector('input[type="radio"]');
+        const classId = card.getAttribute('data-class-id') || (input ? input.value : '');
+        const cls = availabilityById[classId];
+        if (!cls) {
+          if (input && !input.disabled) {
+            anyAvailable = true;
+            if (!firstAvailableInput) firstAvailableInput = input;
+          }
+          return;
+        }
+        const info = formatSpotPill(cls);
+        const pill = card.querySelector('[data-modal-availability]');
+        applyPillElement(pill, info);
+        card.classList.toggle('is-full', info.isFull);
+        if (input) {
+          input.disabled = info.isFull;
+          if (!info.isFull) {
+            anyAvailable = true;
+            if (!firstAvailableInput) firstAvailableInput = input;
+          }
+        }
+      });
+
+      const checkedInput = modal.querySelector('input[name="introSession"]:checked');
+      if (checkedInput && checkedInput.disabled && firstAvailableInput) {
+        firstAvailableInput.checked = true;
+      }
+
+      cards.forEach((card) => {
+        const input = card.querySelector('input[type="radio"]');
+        card.classList.toggle('is-selected', Boolean(input && input.checked && !input.disabled));
+      });
+
+      const submitBtn = modal.querySelector('[data-intro-form] button[type="submit"]');
+      const errorBox = modal.querySelector('[data-intro-error]');
+      if (submitBtn && !submitBtn.dataset.loading) {
+        if (!anyAvailable && Object.keys(availabilityById).length > 0) {
+          submitBtn.disabled = true;
+          if (errorBox) {
+            errorBox.textContent = 'Both free introductory sessions are currently full (8 of 8 spots taken). Please email info@mjmatpilates.com to join the waitlist.';
+            errorBox.classList.add('is-visible');
+          }
+        } else if (anyAvailable) {
+          submitBtn.disabled = false;
+        }
+      }
+    }
+  }
+
+  async function refreshAvailability() {
+    if (!isHttpOrigin || typeof fetch !== 'function') return null;
+    try {
+      const res = await fetch('/api/availability', { cache: 'no-store' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.classes)) {
+        applyAvailability(data.classes);
+        return data.classes;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function initAvailability() {
+    if (!isHttpOrigin) return;
+    const hasSlots =
+      document.querySelector('[data-availability-slot]') ||
+      document.querySelector('[data-availability-row]') ||
+      document.querySelector('[data-modal-availability]');
+    if (!hasSlots) return;
+    refreshAvailability();
   }
 
   /* ---------- Interactive 7-Movement Showcase (Home) ----------
@@ -1488,7 +1699,7 @@
     function syncRadioCards() {
       radioCards.forEach((card) => {
         const input = card.querySelector('input[type="radio"]');
-        card.classList.toggle('is-selected', Boolean(input && input.checked));
+        card.classList.toggle('is-selected', Boolean(input && input.checked && !input.disabled));
       });
     }
 
@@ -1501,7 +1712,12 @@
       }
       if (preselectSession) {
         const target = overlay.querySelector(`input[name="introSession"][value="${preselectSession}"]`);
-        if (target) target.checked = true;
+        if (target && !target.disabled) {
+          target.checked = true;
+        } else {
+          const fallback = overlay.querySelector('input[name="introSession"]:not(:disabled)');
+          if (fallback) fallback.checked = true;
+        }
       }
       syncRadioCards();
       overlay.classList.add('is-open');
@@ -1556,7 +1772,16 @@
     }
 
     if (form) {
-      form.addEventListener('submit', (e) => {
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const defaultSubmitText = submitBtn ? submitBtn.textContent : 'Continue to liability waiver →';
+
+      function showIntroError(msg) {
+        if (!errorBox) return;
+        errorBox.textContent = msg;
+        errorBox.classList.add('is-visible');
+      }
+
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = (form.querySelector('#intro-name')?.value || '').trim();
         const email = (form.querySelector('#intro-email')?.value || '').trim();
@@ -1566,12 +1791,14 @@
         const isMember = Boolean(memberCheck && memberCheck.checked);
         const memberNum = (form.querySelector('#intro-member-num')?.value || '').trim();
 
+        if (!sessionRadio || sessionRadio.disabled) {
+          showIntroError('Please select an available introductory session, or email info@mjmatpilates.com to join the waitlist.');
+          return;
+        }
+
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!name || !emailPattern.test(email) || !phone) {
-          if (errorBox) {
-            errorBox.textContent = 'Please enter your full name, a valid email address, and phone number to hold your intro spot.';
-            errorBox.classList.add('is-visible');
-          }
+          showIntroError('Please enter your full name, a valid email address, and phone number to hold your intro spot.');
           return;
         }
 
@@ -1582,6 +1809,64 @@
             ? 'Saturday, January 23, 2027 (10:00 am – 11:00 am)'
             : 'Thursday, January 21, 2027 (8:00 am – 9:00 am)';
 
+        let reservationId = '';
+        let alreadyReserved = false;
+        let emailSent = false;
+
+        if (isHttpOrigin && typeof fetch === 'function') {
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.dataset.loading = 'true';
+            submitBtn.textContent = 'Reserving your spot…';
+          }
+          try {
+            const res = await fetch('/api/reserve', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                classId: sessionVal,
+                name,
+                email,
+                phone,
+                isMember,
+                memberNumber: memberNum
+              })
+            });
+
+            let data = null;
+            try {
+              data = await res.json();
+            } catch (_) {}
+
+            if (res.status === 409) {
+              showIntroError((data && data.error) || 'This session is currently full (8 of 8 spots taken).');
+              await refreshAvailability();
+              return;
+            }
+
+            if (!res.ok || !data || !data.ok) {
+              showIntroError(
+                (data && data.error) ||
+                  'Unable to save your reservation right now. Please try again or email info@mjmatpilates.com.'
+              );
+              return;
+            }
+
+            reservationId = data.reservationId || '';
+            alreadyReserved = Boolean(data.alreadyReserved);
+            emailSent = Boolean(data.emailSent);
+          } catch (_) {
+            showIntroError('Could not reach the booking server. Please check your connection and try again, or email info@mjmatpilates.com.');
+            return;
+          } finally {
+            if (submitBtn) {
+              delete submitBtn.dataset.loading;
+              submitBtn.disabled = false;
+              submitBtn.textContent = defaultSubmitText;
+            }
+          }
+        }
+
         const payload = {
           name,
           email,
@@ -1589,18 +1874,30 @@
           session: sessionVal,
           sessionLabel,
           isMember,
-          memberNum
+          memberNum,
+          reservationId
         };
 
         try {
           sessionStorage.setItem(STORAGE_RESERVATION_KEY, JSON.stringify(payload));
         } catch (_) {}
 
+        if (isHttpOrigin) {
+          refreshAvailability();
+        }
+
         if (confirmSummary) {
+          const heading = alreadyReserved
+            ? `Spot already held for ${escapeHtml(name)}`
+            : `Spot held for ${escapeHtml(name)}`;
+          const refLine = reservationId
+            ? `<br><span class="text-sm">Reservation reference: <code>${escapeHtml(reservationId.slice(0, 8))}</code>${emailSent ? ' · Confirmation email sent.' : ''}</span>`
+            : '';
           confirmSummary.innerHTML =
-            `<strong>Spot held for ${escapeHtml(name)}</strong><br>` +
-            `${escapeHtml(sessionLabel)} · The Loft at Camano Country Club<br>` +
-            `<span class="text-sm">Final step: complete your one-time liability waiver by January 15, 2027 to confirm your place in class.</span>`;
+            `<strong>${heading}</strong><br>` +
+            `${escapeHtml(sessionLabel)} · The Loft at Camano Country Club` +
+            refLine +
+            `<br><span class="text-sm">Final step: complete your one-time liability waiver by January 15, 2027 to confirm your place in class.</span>`;
         }
 
         if (waiverContinueLink) {
@@ -1623,6 +1920,7 @@
           const subject = encodeURIComponent(`Free Intro Session Reservation — ${sessionLabel}`);
           const body = encodeURIComponent(
             `Hi Minet,\n\nI would like to reserve a spot for the free introductory Mat Pilates session:\n\n` +
+            (reservationId ? `Reservation ID: ${reservationId}\n` : '') +
             `Session: ${sessionLabel}\n` +
             `Name: ${name}\n` +
             `Email: ${email}\n` +
@@ -1819,7 +2117,10 @@
     updateSignaturePreview();
     updateProgress();
 
-    form.addEventListener('submit', (e) => {
+    const waiverSubmitBtn = form.querySelector('button[type="submit"]');
+    const defaultWaiverBtnText = waiverSubmitBtn ? waiverSubmitBtn.textContent : 'Sign & submit liability waiver';
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       let firstInvalid = null;
       const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1868,17 +2169,78 @@
 
       if (summaryError) summaryError.classList.remove('is-visible');
 
-      // Populate confirmation receipt
       const name = form.querySelector('#w-name').value.trim();
       const email = form.querySelector('#w-email').value.trim();
       const phone = form.querySelector('#w-phone').value.trim();
       const sessionEl = form.querySelector('#w-session');
+      const sessionId = sessionEl ? sessionEl.value : 'feb-group';
       const sessionText = sessionEl ? sessionEl.options[sessionEl.selectedIndex].text : 'Mat Pilates Sessions';
       const isMember = Boolean(memberCheck && memberCheck.checked);
       const memberNum = (form.querySelector('#w-member-num')?.value || '').trim();
       const emName = form.querySelector('#w-em-name').value.trim();
       const emPhone = form.querySelector('#w-em-phone').value.trim();
       const photoOptIn = Boolean(form.querySelector('#w-sec-10')?.checked);
+
+      let serverRecord = null;
+      if (isHttpOrigin && typeof fetch === 'function') {
+        if (waiverSubmitBtn) {
+          waiverSubmitBtn.disabled = true;
+          waiverSubmitBtn.textContent = 'Submitting & securing waiver…';
+        }
+        try {
+          const res = await fetch('/api/waiver', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fullName: name,
+              email,
+              phone,
+              sessionId,
+              sessionLabel: sessionText,
+              isMember,
+              memberNumber: memberNum,
+              emergencyName: emName,
+              emergencyPhone: emPhone,
+              photoRelease: photoOptIn,
+              sections1to9: true,
+              typedSignature: sigVal,
+              signatureAgreed: true
+            })
+          });
+
+          let data = null;
+          try {
+            data = await res.json();
+          } catch (_) {}
+
+          if (!res.ok || !data || !data.ok) {
+            if (summaryError) {
+              summaryError.textContent =
+                (data && data.error) ||
+                'Unable to save your signed waiver right now. Please try again or email info@mjmatpilates.com.';
+              summaryError.classList.add('is-visible');
+              summaryError.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+            }
+            return;
+          }
+
+          serverRecord = data;
+          refreshAvailability();
+        } catch (_) {
+          if (summaryError) {
+            summaryError.textContent =
+              'Could not reach the waiver server. Please check your connection and try again, or email info@mjmatpilates.com.';
+            summaryError.classList.add('is-visible');
+            summaryError.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+          }
+          return;
+        } finally {
+          if (waiverSubmitBtn) {
+            waiverSubmitBtn.disabled = false;
+            waiverSubmitBtn.textContent = defaultWaiverBtnText;
+          }
+        }
+      }
 
       const setReceipt = (sel, text) => {
         const node = document.querySelector(sel);
@@ -1892,13 +2254,43 @@
       setReceipt('[data-rcpt-emergency]', `${emName} (${emPhone})`);
       setReceipt('[data-rcpt-photo]', photoOptIn ? 'Opted in (granted)' : 'Declined (optional)');
       setReceipt('[data-rcpt-signature]', sigVal);
-      setReceipt('[data-rcpt-date]', `Signed electronically on ${todayFormatted}`);
+      setReceipt(
+        '[data-rcpt-date]',
+        serverRecord && serverRecord.signedAtUtc
+          ? `Signed electronically · ${serverRecord.signedAtUtc}`
+          : `Signed electronically on ${todayFormatted}`
+      );
+
+      const storageBadge = document.querySelector('[data-rcpt-storage-badge]');
+      const verifyBox = document.querySelector('[data-rcpt-verification]');
+      const emailStatusEl = document.querySelector('[data-rcpt-email-status]');
+
+      if (serverRecord) {
+        if (storageBadge) storageBadge.hidden = false;
+        setReceipt('[data-rcpt-waiver-id]', serverRecord.waiverId || '—');
+        setReceipt('[data-rcpt-utc]', serverRecord.signedAtUtc || '—');
+        setReceipt('[data-rcpt-sha256]', serverRecord.waiverSha256 || '—');
+        if (verifyBox) verifyBox.hidden = false;
+        if (emailStatusEl) {
+          emailStatusEl.textContent = serverRecord.emailSent
+            ? 'An automated confirmation email with your verification receipt has been sent to you and Minet.'
+            : 'Your signed waiver is stored securely on file. Automated email receipts are currently offline, so you may optionally use the button below to email a copy to Minet.';
+          emailStatusEl.hidden = false;
+        }
+      } else {
+        if (storageBadge) storageBadge.hidden = true;
+        if (verifyBox) verifyBox.hidden = true;
+        if (emailStatusEl) emailStatusEl.hidden = true;
+      }
 
       const emailReceiptLink = document.querySelector('[data-waiver-email-copy]');
       if (emailReceiptLink) {
         const subject = encodeURIComponent(`Signed Pilates Liability Waiver — ${name}`);
         const body = encodeURIComponent(
           `Hi Minet,\n\nI have completed and electronically signed the m.j. Mat Pilates Liability Waiver.\n\n` +
+          (serverRecord && serverRecord.waiverId ? `Waiver ID: ${serverRecord.waiverId}\n` : '') +
+          (serverRecord && serverRecord.signedAtUtc ? `Signed (UTC): ${serverRecord.signedAtUtc}\n` : '') +
+          (serverRecord && serverRecord.waiverSha256 ? `SHA-256 Hash: ${serverRecord.waiverSha256}\n` : '') +
           `Participant: ${name}\n` +
           `Email: ${email}\n` +
           `Phone: ${phone}\n` +
@@ -1979,6 +2371,7 @@
     initFaqAccordion();
     initIntroModal();
     initLiabilityWaiver();
+    initAvailability();
     initScrollReveal();
   });
 })();
