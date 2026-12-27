@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instructor Dashboard — m.j. Mat Pilates</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1C2C25">
+  <link rel="preload" href="assets/fonts/CormorantGaramond-VariableUpright.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-body {
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      min-height: 100vh;
+    }
+
+    .admin-header {
+      background: var(--bg-evergreen);
+      color: #F8F6F1;
+      border-bottom: 1px solid rgba(248, 246, 241, 0.12);
+      padding: 1rem 0;
+    }
+
+    .admin-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .admin-brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .admin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(248, 246, 241, 0.12);
+      color: #E7EFEA;
+    }
+
+    .admin-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .admin-main {
+      padding: 2rem 0 4rem;
+    }
+
+    .admin-login-card {
+      max-width: 28rem;
+      margin: 4rem auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 2.25rem;
+      box-shadow: 0 18px 42px rgba(28, 44, 37, 0.07);
+    }
+
+    .admin-login-card h1 {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 0.5rem;
+    }
+
+    .admin-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 960px) {
+      .admin-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .admin-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .summary-card {
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.15rem 1.25rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .summary-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(28, 44, 37, 0.06);
+    }
+
+    .summary-card.is-active {
+      border-color: var(--ink-primary);
+      box-shadow: 0 0 0 2px rgba(28, 44, 37, 0.12);
+    }
+
+    .summary-card--ready { border-left: 5px solid #2E7D4F; }
+    .summary-card--action { border-left: 5px solid #C68A18; }
+    .summary-card--ineligible { border-left: 5px solid #B83A2D; }
+    .summary-card--total { border-left: 5px solid var(--accent-sage); }
+
+    .summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .summary-count {
+      font-family: var(--font-display);
+      font-size: 2.35rem;
+      font-weight: 600;
+      line-height: 1.05;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-desc {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .admin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 0.9rem 1.1rem;
+    }
+
+    .admin-toolbar-left,
+    .admin-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .admin-search {
+      min-width: 15rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+    }
+
+    .admin-search:focus {
+      outline: 2px solid var(--accent-sage);
+      outline-offset: 1px;
+    }
+
+    .admin-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 1.75rem;
+    }
+
+    .admin-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1.15rem 1.35rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .admin-card-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .roster-table th {
+      text-align: left;
+      padding: 0.8rem 1rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      background: #F4F2EC;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .roster-table td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    .roster-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .roster-table tbody tr:hover {
+      background: rgba(244, 242, 236, 0.45);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-chip--ready {
+      background: #E6F4EC;
+      color: #1D5A36;
+    }
+
+    .status-chip--action {
+      background: #FDF3DC;
+      color: #825709;
+    }
+
+    .status-chip--ineligible {
+      background: #FBE9E7;
+      color: #8F271D;
+    }
+
+    .status-reason {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-top: 0.22rem;
+      max-width: 15rem;
+    }
+
+    .participant-name {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .participant-meta {
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+      margin-top: 0.15rem;
+    }
+
+    .member-tag {
+      display: inline-block;
+      margin-left: 0.35rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: #E9EFEA;
+      color: #2E4B3E;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .flag-ok {
+      color: #1D5A36;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .flag-warn {
+      color: #825709;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .flag-bad {
+      color: #8F271D;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .classes-left-num {
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: nowrap;
+    }
+
+    .btn-xs {
+      padding: 0.38rem 0.72rem;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-xs:hover {
+      background: #EFECE4;
+    }
+
+    .btn-xs--primary {
+      background: var(--accent-sage);
+      border-color: var(--accent-sage);
+      color: #FFFFFF;
+    }
+
+    .btn-xs--primary:hover {
+      background: #365043;
+    }
+
+    .btn-xs--danger {
+      color: #8F271D;
+      border-color: rgba(143, 39, 29, 0.35);
+    }
+
+    .btn-xs--danger:hover {
+      background: #FBE9E7;
+    }
+
+    .detail-row td {
+      background: #FAF9F5;
+      padding: 1rem 1.25rem;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      font-size: 0.85rem;
+    }
+
+    .detail-block h4 {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .detail-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .detail-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.35rem 0.55rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+    }
+
+    .class-roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 0.9rem;
+      padding: 1.2rem 1.35rem;
+    }
+
+    .class-slot-card {
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      background: var(--bg-canvas);
+    }
+
+    .class-slot-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .class-slot-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .class-slot-time {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.55rem;
+    }
+
+    .class-slot-names {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .webhook-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.85rem 1.15rem;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: #F4F7F5;
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      background: var(--bg-evergreen);
+      color: #F8F6F1;
+      padding: 0.75rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .empty-state {
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body class="admin-body">
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <div class="admin-brand-wrap">
+        <a class="brand brand--dark" href="index.html" aria-label="Back to m.j. Mat Pilates website">
+          <svg class="brand-mark" viewBox="0 0 24 28" fill="none" aria-hidden="true">
+            <path d="M3 25V12C3 7.03 7.03 3 12 3C16.97 3 21 7.03 21 12V25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M7.5 25V13.5C7.5 11.01 9.51 9 12 9C14.49 9 16.5 11.01 16.5 13.5V25" stroke="#A87654" stroke-width="1.35" stroke-linecap="round"/>
+            <line x1="2" y1="25" x2="22" y2="25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-text">
+            <span class="brand-mj">m.j.</span>
+            <span class="brand-sep" aria-hidden="true"></span>
+            <span class="brand-rest">Mat Pilates</span>
+          </span>
+        </a>
+        <span class="admin-pill">Instructor Dashboard</span>
+      </div>
+
+      <div class="admin-header-actions" data-admin-authed-controls hidden>
+        <a class="btn-xs" href="index.html" target="_blank" rel="noopener noreferrer">View public site ↗</a>
+        <button class="btn-xs" type="button" data-refresh-btn>Refresh</button>
+        <button class="btn-xs" type="button" data-signout-btn>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- Passphrase Login Gate -->
+    <section class="admin-login-card" data-login-view>
+      <p class="eyebrow eyebrow--accent">Private Studio Access</p>
+      <h1>Minet’s Studio Dashboard</h1>
+      <p class="text-sm text-muted" style="margin-bottom: 1.35rem;">
+        Enter your studio admin passcode to view participant eligibility, signed waivers, remaining classes, and CSV exports.
+      </p>
+
+      <div class="form-summary-error" role="alert" data-login-error></div>
+
+      <form data-login-form>
+        <div class="field" style="margin-bottom: 1rem;">
+          <label for="admin-passcode">Studio passcode</label>
+          <input class="input" id="admin-passcode" type="password" autocomplete="current-password" required placeholder="Enter admin token">
+        </div>
+        <button class="btn btn--primary btn--full" type="submit" data-login-submit>Open dashboard</button>
+      </form>
+    </section>
+
+    <!-- Authenticated Dashboard -->
+    <div data-dashboard-view hidden>
+      <!-- Color-Coded Eligibility Summary -->
+      <section class="admin-summary-grid" aria-label="Eligibility summary">
+        <button class="summary-card summary-card--ready" type="button" data-filter-status="ready">
+          <span class="summary-top"><span>🟢 Ready to Attend</span><span class="text-sm">Filter</span></span>
+          <span class="summary-count" data-stat-ready>0</span>
+          <span class="summary-desc">Payment current (or free intro) &amp; waiver signed.</span>
+        </button>
+
+        <button class="summary-card summary-card--action" type="button" data-filter-status="action_needed">
+          <span class="summary-top"><span>🟡 Action Needed</span><span class="text-sm">Filter</span></span>
+          <span class="summary-count" data-stat-action>0</span>
+          <span class="summary-desc">Waiver signed, but payment unpaid or 0 classes left.</span>
+        </button>
+
+        <button class="summary-card summary-card--ineligible" type="button" data-filter-status="not_eligible">
+          <span class="summary-top"><span>🔴 Not Eligible</span><span class="text-sm">Filter</span></span>
+          <span class="summary-count" data-stat-ineligible>0</span>
+          <span class="summary-desc">Payment failed, package expired, or waiver missing.</span>
+        </button>
+
+        <button class="summary-card summary-card--total is-active" type="button" data-filter-status="all">
+          <span class="summary-top"><span>All Participants</span><span data-stat-waivers>0 waivers</span></span>
+          <span class="summary-count" data-stat-total>0</span>
+          <span class="summary-desc" data-stat-revenue>$0 recorded revenue</span>
+        </button>
+      </section>
+
+      <!-- Stripe Sync Notice -->
+      <div class="webhook-banner" data-webhook-banner>
+        <span data-webhook-text>Checking Stripe automatic payment sync…</span>
+        <span class="text-sm text-muted" data-last-updated></span>
+      </div>
+
+      <!-- Toolbar: Search + Actions + 1-Click CSV Exports -->
+      <section class="admin-toolbar" aria-label="Dashboard controls">
+        <div class="admin-toolbar-left">
+          <input class="admin-search" type="search" placeholder="Search name, email, or member #…" aria-label="Search participants" data-search-input>
+          <button class="btn btn--primary btn--sm" type="button" data-open-payment-modal>+ Log Cash / Zelle Payment</button>
+        </div>
+
+        <div class="admin-toolbar-right">
+          <button class="btn-xs btn-xs--primary" type="button" data-export-csv="roster">⬇ Export Roster CSV</button>
+          <button class="btn-xs" type="button" data-export-csv="waivers">⬇ Waivers CSV</button>
+          <button class="btn-xs" type="button" data-export-csv="reservations">⬇ Reservations CSV</button>
+        </div>
+      </section>
+
+      <!-- Participant Eligibility Table -->
+      <section class="admin-card" aria-label="Participant roster">
+        <div class="admin-card-header">
+          <h2>Participant Eligibility &amp; Class Packages</h2>
+          <span class="text-sm text-muted" data-visible-count>0 shown</span>
+        </div>
+
+        <div class="table-scroll">
+          <table class="roster-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Participant</th>
+                <th>Payment</th>
+                <th>Waiver</th>
+                <th>Membership / Package</th>
+                <th>Classes Left</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody data-roster-tbody>
+              <tr>
+                <td colspan="7" class="empty-state">Loading participants…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Upcoming 10-Date Class Schedule Roster -->
+      <section class="admin-card" aria-label="Upcoming class reservations">
+        <div class="admin-card-header">
+          <h2>Upcoming Classes (8-Spot Cap)</h2>
+          <span class="text-sm text-muted">Jan 2027 Free Intros &amp; Feb 2027 Group Sessions</span>
+        </div>
+        <div class="class-roster-grid" data-class-roster-grid></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Log Manual Payment Modal -->
+  <div class="modal-overlay" data-payment-modal aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow eyebrow--accent" style="margin-bottom: 0.25rem;">Manual Payment</p>
+          <h2 id="payment-modal-title" class="display-h3">Log Cash, Zelle, or Check Payment</h2>
+        </div>
+        <button class="modal-close" type="button" aria-label="Close payment modal" data-close-payment-modal>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-sm text-muted" style="margin-bottom: 0.75rem;">Quick-fill a standard m.j. Mat Pilates package:</p>
+      <div class="preset-chips">
+        <button class="btn-xs" type="button" data-preset="memberSingle">Member Single ($10 · 1)</button>
+        <button class="btn-xs" type="button" data-preset="memberPack">Member 8-Pack ($72 · 8)</button>
+        <button class="btn-xs" type="button" data-preset="nonmemberSingle">Non-Member Single ($15 · 1)</button>
+        <button class="btn-xs" type="button" data-preset="nonmemberPack">Non-Member 8-Pack ($108 · 8)</button>
+        <button class="btn-xs" type="button" data-preset="privateSolo">Private Solo ($65 · 1)</button>
+        <button class="btn-xs" type="button" data-preset="privateDuo">Private Duo ($33 · 1)</button>
+      </div>
+
+      <div class="form-summary-error" role="alert" data-payment-error></div>
+
+      <form data-payment-form>
+        <div class="form-grid-2" style="margin-bottom: 1rem;">
+          <div class="field">
+            <label for="pay-name">Participant full name *</label>
+            <input class="input" id="pay-name" name="fullName" type="text" required placeholder="Full name">
+          </div>
+          <div class="field">
+            <label for="pay-email">Email address *</label>
+            <input class="input" id="pay-email" name="email" type="email" required placeholder="Matches their waiver email">
+          </div>
+          <div class="field field--full">
+            <label for="pay-package">Package / Membership name *</label>
+            <input class="input" id="pay-package" name="packageName" type="text" required value="Member — Single Class">
+          </div>
+          <div class="field">
+            <label for="pay-credits">Classes included (-1 = Unlimited) *</label>
+            <input class="input" id="pay-credits" name="creditsTotal" type="number" min="-1" max="100" required value="1">
+          </div>
+          <div class="field">
+            <label for="pay-amount">Amount paid ($) *</label>
+            <input class="input" id="pay-amount" name="amountDollars" type="number" min="0" step="0.01" required value="10">
+          </div>
+          <div class="field">
+            <label for="pay-method">Payment method</label>
+            <select class="select" id="pay-method" name="paymentMethod">
+              <option value="cash">Cash</option>
+              <option value="zelle">Zelle</option>
+              <option value="check">Check</option>
+              <option value="venmo">Venmo</option>
+              <option value="stripe">Stripe</option>
+              <option value="comp">Comp / Free</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pay-status">Status</label>
+            <select class="select" id="pay-status" name="paymentStatus">
+              <option value="paid">Paid</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="failed">Failed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pay-expires">Expires in (days, blank = no expiry)</label>
+            <input class="input" id="pay-expires" name="expiresInDays" type="number" min="1" max="365" placeholder="e.g. 31 for monthly pack">
+          </div>
+          <div class="field">
+            <label for="pay-member-num">Club member # (optional)</label>
+            <input class="input" id="pay-member-num" name="memberNumber" type="text" placeholder="If Camano Country Club member">
+          </div>
+          <div class="field field--full">
+            <label for="pay-notes">Notes (optional)</label>
+            <input class="input" id="pay-notes" name="notes" type="text" placeholder="e.g. Paid in person at The Loft">
+          </div>
+        </div>
+        <button class="btn btn--primary btn--full" type="submit" data-payment-submit>Save payment</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>

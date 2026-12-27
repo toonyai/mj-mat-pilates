@@ -126,9 +126,43 @@ const SCHEMA_STATEMENTS = [
     created_at_utc TEXT NOT NULL,
     UNIQUE(class_id, email)
   )`,
+  `CREATE TABLE IF NOT EXISTS payments (
+    id TEXT PRIMARY KEY,
+    stripe_event_id TEXT UNIQUE,
+    stripe_session_id TEXT UNIQUE,
+    email TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    phone TEXT,
+    is_member INTEGER NOT NULL DEFAULT 0,
+    member_number TEXT,
+    package_name TEXT NOT NULL,
+    package_kind TEXT NOT NULL DEFAULT 'single',
+    credits_total INTEGER NOT NULL DEFAULT 1,
+    amount_cents INTEGER NOT NULL DEFAULT 0,
+    payment_status TEXT NOT NULL DEFAULT 'paid',
+    payment_method TEXT NOT NULL DEFAULT 'stripe',
+    expires_at_utc TEXT,
+    notes TEXT,
+    paid_at_utc TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS attendance (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    class_id TEXT,
+    class_label TEXT,
+    credits_used INTEGER NOT NULL DEFAULT 1,
+    checked_in_at_utc TEXT NOT NULL,
+    notes TEXT
+  )`,
   `CREATE INDEX IF NOT EXISTS idx_reservations_class_status ON reservations (class_id, status)`,
   `CREATE INDEX IF NOT EXISTS idx_reservations_email ON reservations (email)`,
-  `CREATE INDEX IF NOT EXISTS idx_waivers_signed_at ON waivers (signed_at_utc)`
+  `CREATE INDEX IF NOT EXISTS idx_waivers_signed_at ON waivers (signed_at_utc)`,
+  `CREATE INDEX IF NOT EXISTS idx_waivers_email ON waivers (email)`,
+  `CREATE INDEX IF NOT EXISTS idx_payments_email ON payments (email)`,
+  `CREATE INDEX IF NOT EXISTS idx_payments_paid_at ON payments (paid_at_utc)`,
+  `CREATE INDEX IF NOT EXISTS idx_attendance_email ON attendance (email)`,
+  `CREATE INDEX IF NOT EXISTS idx_attendance_checked_in ON attendance (checked_in_at_utc)`
 ];
 
 /**

@@ -1,9 +1,29 @@
 /**
- * GET /api/admin/export?type=waivers|reservations&format=json|csv
+ * GET /api/admin/export?type=roster|waivers|reservations&format=json|csv
  * Protected by env.ADMIN_TOKEN (via Authorization: Bearer <token> or ?token=<token>).
  */
 
-import { ensureSchema, jsonResponse, logEvent, timingSafeEqualStr } from '../../_lib/db.js';
+import { ensureSchema, jsonResponse, logEvent } from '../../_lib/db.js';
+import { buildRosterData, requireAdmin } from '../../_lib/roster.js';
+
+const ROSTER_COLUMNS = [
+  'eligibility_status',
+  'eligibility_reason',
+  'participant',
+  'email',
+  'phone',
+  'club_member',
+  'member_number',
+  'payment_status',
+  'waiver_status',
+  'membership_package',
+  'classes_left',
+  'credits_total',
+  'classes_attended',
+  'waiver_signed_at_utc',
+  'emergency_contact',
+  'last_paid_at_utc'
+];
 
 const WAIVER_COLUMNS = [
   'id',
@@ -53,41 +73,20 @@ function toCsv(columns, rows) {
   return [header, ...lines].join('\r\n') + '\r\n';
 }
 
-function extractToken(request, url) {
-  const authHeader = request.headers.get('Authorization') || '';
-  if (authHeader.toLowerCase().startsWith('bearer ')) {
-    return authHeader.slice(7).trim();
-  }
-  return (url.searchParams.get('token') || '').trim();
-}
-
 export async function onRequestGet(context) {
   const { request, env } = context;
-
-  if (!env || !env.ADMIN_TOKEN) {
-    logEvent('admin_export.token_unset');
-    return jsonResponse({ ok: false, error: 'ADMIN_TOKEN is not configured.' }, 503);
-  }
+  const authError = await requireAdmin(request, env, 'admin_export');
+  if (authError) return authError;
 
   const url = new URL(request.url);
-  const token = extractToken(request, url);
-  const authorized = await timingSafeEqualStr(token, String(env.ADMIN_TOKEN));
-
-  if (!authorized) {
-    logEvent('admin_export.unauthorized');
-    return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
-  }
-
-  if (!env.DB) {
-    logEvent('admin_export.db_missing');
-    return jsonResponse({ ok: false, error: 'Database binding is not configured.' }, 503);
-  }
-
-  const type = (url.searchParams.get('type') || 'waivers').toLowerCase();
+  const type = (url.searchParams.get('type') || 'roster').toLowerCase();
   const format = (url.searchParams.get('format') || 'json').toLowerCase();
 
-  if (type !== 'waivers' && type !== 'reservations') {
-    return jsonResponse({ ok: false, error: 'Query parameter "type" must be "waivers" or "reservations".' }, 400);
+  if (type !== 'roster' && type !== 'waivers' && type !== 'reservations') {
+    return jsonResponse(
+      { ok: false, error: 'Query parameter "type" must be "roster", "waivers", or "reservations".' },
+      400
+    );
   }
   if (format !== 'json' && format !== 'csv') {
     return jsonResponse({ ok: false, error: 'Query parameter "format" must be "json" or "csv".' }, 400);
@@ -97,17 +96,47 @@ export async function onRequestGet(context) {
     await ensureSchema(env.DB);
 
     let columns;
-    let query;
-    if (type === 'waivers') {
+    let rows;
+
+    if (type === 'roster') {
+      const roster = await buildRosterData(env.DB);
+      columns = ROSTER_COLUMNS;
+      rows = roster.participants.map((p) => ({
+        eligibility_status: p.eligibilityLabel,
+        eligibility_reason: p.eligibilityReason,
+        participant: p.fullName,
+        email: p.email,
+        phone: p.phone,
+        club_member: p.isMember ? 'Yes' : 'No',
+        member_number: p.memberNumber || '',
+        payment_status: p.paymentLabel,
+        waiver_status: p.waiverSigned ? 'Signed' : 'Missing',
+        membership_package: p.packageName,
+        classes_left: p.classesLeft,
+        credits_total: p.creditsTotal,
+        classes_attended: p.creditsUsed,
+        waiver_signed_at_utc: p.waiverSignedAt || '',
+        emergency_contact: p.emergencyName
+          ? `${p.emergencyName}${p.emergencyPhone ? ` (${p.emergencyPhone})` : ''}`
+          : '',
+        last_paid_at_utc: p.lastPaidAtUtc || ''
+      }));
+    } else if (type === 'waivers') {
       columns = WAIVER_COLUMNS;
-      query = `SELECT ${WAIVER_COLUMNS.join(', ')} FROM waivers ORDER BY signed_at_utc DESC`;
+      const { results } = await env.DB
+        .prepare(`SELECT ${WAIVER_COLUMNS.join(', ')} FROM waivers ORDER BY signed_at_utc DESC`)
+        .all();
+      rows = results || [];
     } else {
       columns = RESERVATION_COLUMNS;
-      query = `SELECT ${RESERVATION_COLUMNS.join(', ')} FROM reservations ORDER BY class_id ASC, created_at_utc ASC`;
+      const { results } = await env.DB
+        .prepare(
+          `SELECT ${RESERVATION_COLUMNS.join(', ')} FROM reservations ORDER BY class_id ASC, created_at_utc ASC`
+        )
+        .all();
+      rows = results || [];
     }
 
-    const { results } = await env.DB.prepare(query).all();
-    const rows = results || [];
     const dateStamp = new Date().toISOString().slice(0, 10);
     const filename = `mjmp-${type}-${dateStamp}.${format}`;
 
