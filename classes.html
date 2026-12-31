@@ -91,6 +91,7 @@
       <li><a href="index.html">Home</a></li>
       <li><a href="about.html">About Minet</a></li>
       <li><a href="classes.html" aria-current="page">Classes &amp; pricing</a></li>
+      <li><a href="pay.html">Buy classes</a></li>
       <li><a href="#private-sessions">Private sessions</a></li>
       <li><a href="#waiver">Liability waiver</a></li>
       <li><a href="#footer-contact">Contact</a></li>
@@ -268,7 +269,8 @@
 
           <div class="btn-group" style="margin-top: 1.5rem;">
             <a class="btn btn--primary" href="#waiver" data-group-signup-jump>Sign up for group sessions</a>
-            <button class="btn btn--secondary" type="button" data-open-intro="thu-jan-21">Try a free Jan intro first</button>
+            <a class="btn btn--secondary" href="pay.html">Returning participant? Buy classes →</a>
+            <button class="btn btn--surface" type="button" data-open-intro="thu-jan-21">Try a free Jan intro first</button>
           </div>
         </div>
       </div>
@@ -441,12 +443,17 @@
             </div>
           </article>
 
-          <article class="card step-card reveal">
+          <article id="step-2" class="card step-card reveal">
             <span class="step-medallion">02</span>
-            <h3 class="display-h3">Choose your pricing</h3>
+            <h3 class="display-h3"><a class="step-heading-link" href="pay.html">Choose session(s) and enter payment information</a></h3>
             <p class="text-sm">
               Single classes or a monthly 8-class pack, at member or non-member prices.
             </p>
+            <div style="margin-top: auto; padding-top: 0.5rem;">
+              <a class="link-editorial text-sm" href="pay.html">
+                Choose session(s) and enter payment information <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
           </article>
 
           <article class="card step-card reveal">
@@ -475,6 +482,10 @@
             <p class="text-sm text-muted" style="margin-top: 0.75rem;">
               For January free introductory sessions, please complete this waiver by <strong>January 15, 2027</strong>.
             </p>
+            <div class="returning-callout">
+              <p class="text-sm"><strong>Already signed the one-time liability waiver?</strong> You don’t need to fill it out again.</p>
+              <a class="link-editorial text-sm" href="pay.html">Go directly to buying classes <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
           </div>
 
           <div class="waiver-progress-card">
@@ -836,8 +847,9 @@
             </div>
 
             <div class="btn-group no-print">
-              <a class="btn btn--primary" href="mailto:info@mjmatpilates.com" data-waiver-email-copy>Email signed copy to Minet</a>
-              <button class="btn btn--secondary" type="button" data-waiver-print>Print / save PDF copy</button>
+              <a class="btn btn--primary" href="#step-2" data-waiver-buy-class>Buy Class</a>
+              <a class="btn btn--secondary" href="mailto:info@mjmatpilates.com" data-waiver-email-copy>Email signed copy to Minet</a>
+              <button class="btn btn--surface" type="button" data-waiver-print>Print / save PDF copy</button>
               <button class="btn btn--surface btn--sm" type="button" data-waiver-reset>Edit form</button>
             </div>
           </div>
@@ -885,6 +897,7 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="classes.html">Classes &amp; pricing</a></li>
+            <li><a href="pay.html">Buy classes</a></li>
             <li><a href="#private-sessions">Private sessions</a></li>
             <li><a href="#waiver">Liability form</a></li>
           </ul>

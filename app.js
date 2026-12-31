@@ -8,6 +8,8 @@
 
   const STORAGE_TIER_KEY = 'mjmp_member_tier';
   const STORAGE_RESERVATION_KEY = 'mjmp_intro_reservation';
+  const STORAGE_WAIVER_SIGNED_KEY = 'mjmp_waiver_signed';
+  const STORAGE_LAST_PURCHASE_KEY = 'mjmp_last_purchase';
 
   const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -147,17 +149,68 @@
     }
   }
 
+  let activeTier = 'member';
+
+  function getSavedWaiverRecord() {
+    try {
+      const raw = localStorage.getItem(STORAGE_WAIVER_SIGNED_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.email) return parsed;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function getKnownParticipantEmail() {
+    const checkInput = document.querySelector('#pay-check-email');
+    const typed = (checkInput && checkInput.value ? checkInput.value : '').trim().toLowerCase();
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (emailRe.test(typed)) return typed;
+
+    const savedWaiver = getSavedWaiverRecord();
+    if (savedWaiver && emailRe.test(savedWaiver.email)) return savedWaiver.email;
+
+    try {
+      const rawRes = sessionStorage.getItem(STORAGE_RESERVATION_KEY);
+      if (rawRes) {
+        const parsed = JSON.parse(rawRes);
+        if (parsed && parsed.email && emailRe.test(String(parsed.email).trim())) {
+          return String(parsed.email).trim().toLowerCase();
+        }
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  function appendPrefilledEmail(rawUrl) {
+    const url = rawUrl.trim();
+    const email = getKnownParticipantEmail();
+    if (!email) return url;
+    try {
+      const parsed = new URL(url);
+      if (!parsed.searchParams.has('prefilled_email')) {
+        parsed.searchParams.set('prefilled_email', email);
+      }
+      return parsed.toString();
+    } catch (_) {
+      return url;
+    }
+  }
+
   function updatePaymentButtons(tier) {
+    activeTier = tier || activeTier || 'member';
     const links = window.MJMP_PAYMENT_LINKS || {};
-    const keys = PAYMENT_LINK_KEYS[tier] || PAYMENT_LINK_KEYS.member;
-    const pricing = PRICING_DATA[tier] || PRICING_DATA.member;
+    const keys = PAYMENT_LINK_KEYS[activeTier] || PAYMENT_LINK_KEYS.member;
+    const pricing = PRICING_DATA[activeTier] || PRICING_DATA.member;
 
     PAYMENT_BUTTON_SLOTS.forEach(({ slot, label }) => {
       const key = keys[slot];
       const url = links[key];
+      const hasLiveUrl = isSafeHttpUrl(url);
       document.querySelectorAll(`[data-pay-link="${slot}"]`).forEach((anchor) => {
-        if (isSafeHttpUrl(url)) {
-          anchor.setAttribute('href', url.trim());
+        if (hasLiveUrl) {
+          anchor.setAttribute('href', appendPrefilledEmail(url));
           anchor.textContent = label(pricing);
           anchor.hidden = false;
         } else {
@@ -165,33 +218,42 @@
           anchor.hidden = true;
         }
       });
+      document.querySelectorAll(`[data-pay-fallback="${slot}"]`).forEach((btn) => {
+        btn.hidden = hasLiveUrl;
+      });
     });
+
+    if (typeof window.__mjmpSyncPayFallback === 'function') {
+      window.__mjmpSyncPayFallback(activeTier);
+    }
+  }
+
+  function setPricingTier(tier) {
+    const buttons = document.querySelectorAll('[data-tier-btn]');
+    const normalized = tier === 'nonmember' ? 'nonmember' : 'member';
+    const data = PRICING_DATA[normalized] || PRICING_DATA.member;
+    try {
+      sessionStorage.setItem(STORAGE_TIER_KEY, normalized);
+    } catch (_) {}
+
+    buttons.forEach((btn) => {
+      const isActive = btn.getAttribute('data-tier-btn') === normalized;
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+
+    document.querySelectorAll('[data-price-field]').forEach((el) => {
+      const key = el.getAttribute('data-price-field');
+      if (key && Object.prototype.hasOwnProperty.call(data, key)) {
+        el.textContent = data[key];
+      }
+    });
+
+    updatePaymentButtons(normalized);
   }
 
   function initPricingToggle() {
     const buttons = document.querySelectorAll('[data-tier-btn]');
     if (!buttons.length) return;
-
-    function applyTier(tier) {
-      const data = PRICING_DATA[tier] || PRICING_DATA.member;
-      try {
-        sessionStorage.setItem(STORAGE_TIER_KEY, tier);
-      } catch (_) {}
-
-      buttons.forEach((btn) => {
-        const isActive = btn.getAttribute('data-tier-btn') === tier;
-        btn.setAttribute('aria-pressed', String(isActive));
-      });
-
-      document.querySelectorAll('[data-price-field]').forEach((el) => {
-        const key = el.getAttribute('data-price-field');
-        if (key && Object.prototype.hasOwnProperty.call(data, key)) {
-          el.textContent = data[key];
-        }
-      });
-
-      updatePaymentButtons(tier);
-    }
 
     let initialTier = 'member';
     try {
@@ -199,12 +261,12 @@
       if (saved === 'member' || saved === 'nonmember') initialTier = saved;
     } catch (_) {}
 
-    applyTier(initialTier);
+    setPricingTier(initialTier);
 
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const tier = btn.getAttribute('data-tier-btn');
-        if (tier) applyTier(tier);
+        if (tier) setPricingTier(tier);
       });
     });
   }
@@ -2258,6 +2320,21 @@
         if (node) node.textContent = text;
       };
 
+      const signedAtIso = (serverRecord && serverRecord.signedAtUtc) || new Date().toISOString();
+      try {
+        localStorage.setItem(
+          STORAGE_WAIVER_SIGNED_KEY,
+          JSON.stringify({
+            email: email.toLowerCase(),
+            isMember,
+            signedAt: signedAtIso
+          })
+        );
+      } catch (_) {}
+      try {
+        sessionStorage.setItem(STORAGE_TIER_KEY, isMember ? 'member' : 'nonmember');
+      } catch (_) {}
+
       setReceipt('[data-rcpt-name]', name);
       setReceipt('[data-rcpt-email]', `${email} · ${phone}`);
       setReceipt('[data-rcpt-session]', sessionText);
@@ -2333,6 +2410,263 @@
         form.closest('.waiver-form-card').hidden = false;
       });
     }
+
+    const buyClassBtn = document.querySelector('[data-waiver-buy-class]');
+    if (buyClassBtn) {
+      buyClassBtn.addEventListener('click', (e) => {
+        const step2 = document.getElementById('step-2');
+        if (!step2) return;
+        e.preventDefault();
+        step2.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+        step2.classList.remove('is-highlighted');
+        void step2.offsetWidth;
+        step2.classList.add('is-highlighted');
+        setTimeout(() => step2.classList.remove('is-highlighted'), 2200);
+        const step2Link = step2.querySelector('a');
+        if (step2Link) setTimeout(() => step2Link.focus({ preventScroll: true }), 420);
+      });
+    }
+  }
+
+  /* ---------- Payment Information Page (pay.html) ---------- */
+  const PACKAGE_NAMES = {
+    single: (p) => `Single class (${p.groupSingle})`,
+    pack: (p) => `Monthly 8-class pack (${p.groupPack})`,
+    'solo-single': (p) => `Private Solo — single session (${p.soloSingle})`,
+    'solo-pack': (p) => `Private Solo — 3+ sessions (${p.soloPack} / session)`,
+    'duo-single': (p) => `Private Duo — single session (${p.duoSingle} / person)`,
+    'duo-pack': (p) => `Private Duo — 3+ sessions (${p.duoPack} / person)`,
+    'private-group': (p) => `Private Group of 3–8 (${p.privateGroup} / person)`
+  };
+
+  function initPayPage() {
+    const payRoot = document.querySelector('[data-pay-page]');
+    if (!payRoot) return;
+
+    const statusPill = payRoot.querySelector('[data-waiver-status-pill]');
+    const checkCopy = payRoot.querySelector('[data-waiver-check-copy]');
+    const checkForm = payRoot.querySelector('[data-waiver-check-form]');
+    const checkEmailInput = payRoot.querySelector('#pay-check-email');
+    const checkBtn = payRoot.querySelector('[data-waiver-check-btn]');
+    const checkResult = payRoot.querySelector('[data-waiver-check-result]');
+    const fallbackPanel = payRoot.querySelector('[data-pay-fallback-panel]');
+    const selectedLabelEl = payRoot.querySelector('[data-pay-selected-label]');
+    const confirmBtn = payRoot.querySelector('[data-pay-confirm-btn]');
+    const emailBtn = payRoot.querySelector('[data-pay-email-btn]');
+
+    let selectedSlot = 'pack';
+
+    function formatShortDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(d);
+    }
+
+    function showWaiverPill(kind, text) {
+      if (!statusPill) return;
+      statusPill.textContent = text;
+      statusPill.classList.remove('is-signed', 'is-missing');
+      statusPill.classList.add(kind === 'signed' ? 'is-signed' : 'is-missing');
+      statusPill.hidden = false;
+    }
+
+    function updateFallbackDetails(tier) {
+      const pricing = PRICING_DATA[tier] || PRICING_DATA.member;
+      const fn = PACKAGE_NAMES[selectedSlot] || PACKAGE_NAMES.pack;
+      const label = `${pricing.tierLabel} — ${fn(pricing)}`;
+      if (selectedLabelEl) selectedLabelEl.textContent = label;
+
+      if (emailBtn) {
+        const email = getKnownParticipantEmail();
+        const subject = encodeURIComponent(`Mat Pilates Session Selection — ${fn(pricing)}`);
+        const body = encodeURIComponent(
+          `Hi Minet,\n\nI selected the following m.j. Mat Pilates package and would like to arrange payment via Cash or Zelle:\n\n` +
+          `Package: ${label}\n` +
+          (email ? `Email on file: ${email}\n` : '') +
+          `\nThanks!\n`
+        );
+        emailBtn.setAttribute('href', `mailto:info@mjmatpilates.com?subject=${subject}&body=${body}`);
+      }
+    }
+
+    window.__mjmpSyncPayFallback = (tier) => {
+      updateFallbackDetails(tier);
+    };
+
+    const savedWaiver = getSavedWaiverRecord();
+    if (savedWaiver) {
+      if (checkEmailInput && !checkEmailInput.value) checkEmailInput.value = savedWaiver.email;
+      const dateStr = formatShortDate(savedWaiver.signedAt);
+      showWaiverPill('signed', '✓ One-time waiver on file');
+      if (checkCopy) {
+        checkCopy.textContent =
+          `Your one-time liability waiver${dateStr ? ` (signed ${dateStr})` : ''} is on file for ${savedWaiver.email} — ready to buy classes directly below.`;
+      }
+      setPricingTier(savedWaiver.isMember ? 'member' : 'nonmember');
+    } else {
+      const knownEmail = getKnownParticipantEmail();
+      if (checkEmailInput && knownEmail && !checkEmailInput.value) {
+        checkEmailInput.value = knownEmail;
+      }
+    }
+
+    if (checkForm && checkEmailInput) {
+      checkForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = checkEmailInput.value.trim().toLowerCase();
+        const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRe.test(email)) {
+          if (checkResult) {
+            checkResult.className = 'waiver-check-result is-warn';
+            checkResult.textContent = 'Please enter a valid email address to check your waiver status.';
+            checkResult.hidden = false;
+          }
+          return;
+        }
+
+        const defaultBtnLabel = checkBtn ? checkBtn.textContent : 'Check waiver status';
+        if (checkBtn) {
+          checkBtn.disabled = true;
+          checkBtn.textContent = 'Checking…';
+        }
+        try {
+          if (!isHttpOrigin) {
+            const localMatch = savedWaiver && savedWaiver.email === email;
+            if (checkResult) {
+              checkResult.className = `waiver-check-result ${localMatch ? 'is-ok' : 'is-warn'}`;
+              checkResult.textContent = localMatch
+                ? 'Waiver found on this browser — go straight to checkout below.'
+                : 'No waiver found in this browser. Live lookup runs on mjmatpilates.com.';
+              checkResult.hidden = false;
+            }
+            return;
+          }
+
+          const res = await fetch('/api/waiver-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.ok) {
+            if (checkResult) {
+              checkResult.className = 'waiver-check-result is-warn';
+              checkResult.textContent = (data && data.error) || 'Unable to check waiver status right now.';
+              checkResult.hidden = false;
+            }
+            return;
+          }
+
+          if (data.signed) {
+            try {
+              localStorage.setItem(
+                STORAGE_WAIVER_SIGNED_KEY,
+                JSON.stringify({
+                  email,
+                  isMember: Boolean(data.isMember),
+                  signedAt: data.signedAtUtc || ''
+                })
+              );
+            } catch (_) {}
+            showWaiverPill('signed', '✓ Waiver found on file');
+            setPricingTier(data.isMember ? 'member' : 'nonmember');
+            if (checkResult) {
+              const dateStr = formatShortDate(data.signedAtUtc);
+              checkResult.className = 'waiver-check-result is-ok';
+              checkResult.textContent =
+                `Waiver found on file${dateStr ? ` (signed ${dateStr})` : ''} — go straight to checkout below. Your email will pre-fill at Stripe.`;
+              checkResult.hidden = false;
+            }
+          } else {
+            showWaiverPill('missing', 'Waiver not found yet');
+            if (checkResult) {
+              checkResult.className = 'waiver-check-result is-warn';
+              checkResult.innerHTML =
+                `We didn’t find a signed waiver for <strong>${escapeHtml(email)}</strong> yet. ` +
+                `<a class="link-editorial text-sm" href="classes.html#waiver">Complete the one-time waiver before your first class <span class="arrow" aria-hidden="true">→</span></a>`;
+              checkResult.hidden = false;
+            }
+          }
+          updatePaymentButtons(activeTier);
+        } catch (_) {
+          if (checkResult) {
+            checkResult.className = 'waiver-check-result is-warn';
+            checkResult.textContent = 'Could not reach the studio server right now. You can still choose your session below.';
+            checkResult.hidden = false;
+          }
+        } finally {
+          if (checkBtn) {
+            checkBtn.disabled = false;
+            checkBtn.textContent = defaultBtnLabel;
+          }
+        }
+      });
+    }
+
+    payRoot.querySelectorAll('[data-pay-fallback]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedSlot = btn.getAttribute('data-pay-fallback') || 'pack';
+        updateFallbackDetails(activeTier);
+        if (fallbackPanel) {
+          fallbackPanel.hidden = false;
+          fallbackPanel.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+        }
+      });
+    });
+
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        const pricing = PRICING_DATA[activeTier] || PRICING_DATA.member;
+        const fn = PACKAGE_NAMES[selectedSlot] || PACKAGE_NAMES.pack;
+        const email = getKnownParticipantEmail();
+        try {
+          sessionStorage.setItem(
+            STORAGE_LAST_PURCHASE_KEY,
+            JSON.stringify({
+              slot: selectedSlot,
+              tier: activeTier,
+              label: `${pricing.tierLabel} — ${fn(pricing)}`,
+              email,
+              method: 'cash_or_zelle',
+              savedAt: new Date().toISOString()
+            })
+          );
+        } catch (_) {}
+        window.location.href = 'thank-you.html';
+      });
+    }
+
+    updateFallbackDetails(activeTier);
+  }
+
+  /* ---------- Thank You Page (thank-you.html) ---------- */
+  function initThankYouPage() {
+    const root = document.querySelector('[data-thankyou-page]');
+    if (!root) return;
+
+    const waiverNote = root.querySelector('[data-thankyou-waiver-note]');
+    const purchaseBox = root.querySelector('[data-thankyou-purchase]');
+    const purchaseText = root.querySelector('[data-thankyou-purchase-text]');
+
+    const savedWaiver = getSavedWaiverRecord();
+    if (waiverNote && savedWaiver) {
+      waiverNote.innerHTML = `<span class="waiver-inline-ok">✓ One-time liability waiver on file</span> (${escapeHtml(savedWaiver.email)})`;
+    }
+
+    try {
+      const rawPurchase = sessionStorage.getItem(STORAGE_LAST_PURCHASE_KEY);
+      if (rawPurchase && purchaseBox && purchaseText) {
+        const parsed = JSON.parse(rawPurchase);
+        if (parsed && parsed.label) {
+          purchaseText.textContent =
+            parsed.method === 'cash_or_zelle'
+              ? `${parsed.label} — pay via Cash or Zelle at The Loft (or email info@mjmatpilates.com with questions).`
+              : parsed.label;
+          purchaseBox.hidden = false;
+        }
+      }
+    } catch (_) {}
   }
 
   /* ---------- Gentle Scroll Reveal ---------- */
@@ -2382,6 +2716,8 @@
     initFaqAccordion();
     initIntroModal();
     initLiabilityWaiver();
+    initPayPage();
+    initThankYouPage();
     initAvailability();
     initScrollReveal();
   });
